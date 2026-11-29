@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "test": "node --experimental-strip-types --test src/*.test.ts",
     "preview": "vite preview --host 0.0.0.0",
-    "build:pages": "tsc -b && vite build --base=/privet-app/",
+    "build:pages": "tsc -b && vite build --base=/",
     "build:native": "tsc -b && vite build --mode native --base=./ --outDir dist-native",
     "sync:ios": "npm run build:native && cap sync ios",
     "test:shells": "node scripts/check-shells.mjs",
