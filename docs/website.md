@@ -18,7 +18,7 @@ What the page says about lessons, prices, gem rules and devices comes from `src/
 
 ## GitHub Pages
 
-The [Pages workflow](../.github/workflows/pages.yml) tests, builds and deploys `main` to https://privet.algordeev.com/ when pushed, or through workflow dispatch. The repository Pages source must be **GitHub Actions**. This documentation update does not commit, push or deploy anything.
+The [Pages workflow](../.github/workflows/pages.yml) tests, builds and deploys `main` to https://privet.algordeev.com/ when pushed, or through workflow dispatch. The repository Pages source must be **GitHub Actions**.
 
 `npm run build:pages` builds for the site root, since the site is served from its own subdomain (privet.algordeev.com). `npm run build` uses the root path for local previews/other hosting. Browser typography uses DM Sans/Manrope from Google Fonts with system fallbacks; native uses local system fonts. The website, including the simulated companion, works without real BLE hardware or paid services.
 
