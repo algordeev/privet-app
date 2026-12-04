@@ -185,7 +185,3 @@ Details: [docs/verification.md](docs/verification.md).
 - 💎 **Gems can't be bought.** Everyone earns them at the same rate, there are no ads, and Plus gives no gem advantage.
 - 🔕 **Notifications are opt-in.** The app asks only after your first lesson, and they're planned on the iPhone itself.
 - 🧩 **Hardware is optional.** Every lesson works with just the phone.
-
-<div align="center">
-<sub>Privet · привет · "hi" in Russian</sub>
-</div>
