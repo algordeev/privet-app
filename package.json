@@ -14,7 +14,8 @@
     "test:shells": "node scripts/check-shells.mjs",
     "test:interactions": "node scripts/check-native-interactions.mjs",
     "build:dark": "node scripts/build-dark-theme.mjs",
-    "build:chirp": "node scripts/build-chirp.mjs"
+    "build:chirp": "node scripts/build-chirp.mjs",
+    "capture:screens": "node scripts/capture-screens.mjs"
   },
   "dependencies": {
     "@capacitor-community/bluetooth-le": "^8.3.0",
