@@ -6,7 +6,7 @@
 
 Short, practical lessons for complete beginners. An optional ESP32 desk robot, a keychain buddy and a pocket thermal printer bring the lessons off the screen.
 
-[![Deploy to Pages](https://github.com/algordeev/privet-app/actions/workflows/pages.yml/badge.svg)](https://github.com/algordeev/privet-app/actions/workflows/pages.yml) ![iOS](https://img.shields.io/badge/iOS-Capacitor_8-119EFF?logo=capacitor&logoColor=white) ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black) ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white) ![ESP32](https://img.shields.io/badge/ESP32-Arduino-E7352C?logo=espressif&logoColor=white) ![three.js](https://img.shields.io/badge/three.js-3D_figures-000000?logo=threedotjs&logoColor=white)
+[![Deploy to Pages](https://github.com/algordeev/privet-app/actions/workflows/pages.yml/badge.svg)](https://github.com/algordeev/privet-app/actions/workflows/pages.yml) ![iOS](https://img.shields.io/badge/iOS-Capacitor_8-119EFF?logo=capacitor&logoColor=white) ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black) ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white) ![ESP32](https://img.shields.io/badge/ESP32-Arduino-E7352C?logo=espressif&logoColor=white)
 
 **[▶ Try the website](https://privet.algordeev.com/)** · [📱 iOS app](#-quick-start) · [🤖 Hardware](docs/hardware.md) · [📖 Docs](#-docs)
 
