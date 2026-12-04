@@ -1,0 +1,32 @@
+Copyright (c) 2026 Aleksandr Gordeev. All rights reserved.
+
+This repository is public so that people can read and learn from it. It is
+not open source.
+
+What this covers
+Everything in this repository: the app and website source code, the ESP32
+firmware, the lesson content and translations, the illustrations,
+screenshots, 3D models, sounds, and the Privet name and logo.
+
+What you may do
+- View the code and files on GitHub.
+- Fork the repository on GitHub, as GitHub's Terms of Service allow.
+- Build and run it on your own devices, for your own personal, non-commercial
+  use.
+
+What you may not do without written permission
+- Copy, modify, publish or distribute any part of it, in whole or in part.
+- Publish an app, website, device or product based on it, on the App Store
+  or anywhere else.
+- Use the lesson content, artwork, sounds or the Privet name and logo.
+
+Third-party components
+Libraries, fonts and tools this project uses (for example React, Capacitor,
+three.js, U8g2 and the npm packages listed in package.json) keep their own
+licenses. Nothing in this file changes them.
+
+No warranty
+This software is provided "as is", without warranty of any kind. The author
+is not liable for any claim, damage or other liability arising from its use.
+
+Questions or permission requests: privetapp.help@gmail.com
