@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="docs/images/banner.webp" alt="Privet: the iPhone app with the coral desk robot, the cat thermal printer and the Privet Mini keychain">
-
-**Learn Russian on your iPhone, with a small robot on your desk that reacts to every answer.**
+<img src="docs/images/banner.webp" alt="Privet: learn Russian with a desk robot. The iPhone app beside the coral desk robot, the cat thermal printer and the Privet Mini keychain">
 
 Short, practical lessons for complete beginners. An optional ESP32 desk robot, a keychain buddy and a pocket thermal printer bring the lessons off the screen.
 

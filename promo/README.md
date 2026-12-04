@@ -37,5 +37,6 @@ and the model files in `promo/out/`), described at the top of `kokoro_tts.py`.
 | `render.mjs` | Steps the stage in headless Chrome; stills or an H.264 video |
 | `audio.py` | Voiceover, device sounds, effects, music, ducking and loudness (−14 LUFS) |
 | `kokoro_tts.py` | Records the voiceover lines with Kokoro, offline |
+| `banner/` | The README banner: `banner.html` (text and layout) over `devices-render.webp`; `python3 promo/banner/build.py` writes `docs/images/banner.webp` |
 
 `promo/out/` holds everything generated and is not committed.
