@@ -168,7 +168,8 @@ try {
  const results=renderToStaticMarkup(createElement(NativeLesson));
  assert.ok(results.includes('Replay lesson'));
  assert.ok(results.includes('Lesson complete!'));
- assert.ok(!results.includes('lesson-topbar')); // No lesson controls on the results screen.
+ // No lesson controls on the results screen: only the ✕ home (no progress bar, hearts or Аа).
+ assert.ok(results.includes('lesson-topbar is-done')&&!results.includes('lesson-bar')&&!results.includes('lesson-hearts')&&!results.includes('lesson-aids-trigger'));
  assert.ok(!results.includes('Check answer'));
  const completedHome=renderToStaticMarkup(createElement(RuntimeApp));
  // A passed lesson sits under Completed as a row with its score; tapping it shows See your results.
