@@ -10,7 +10,7 @@ import {PALETTE,SYSTEM,darkColour,heroBackground,roleOf} from '../src/darkColour
 
 // The app's stylesheets, in the order main.tsx and the screens import them.
 export const SOURCES=['styles.css','iphone.css','native.css','firstRun.css','speakExercise.css','streakScreen.css','gemsScreen.css',
- 'plusScreen.css','reminders.css','onboardingArt.css','sentenceWords.css','countedNumber.css','nativeLessonTour.css','nativeCompanionImages.css'];
+ 'plusScreen.css','reminders.css','onboardingArt.css','sentenceWords.css','countedNumber.css','nativeLessonTour.css','nativeCompanionImages.css','lessonLoop.css'];
 export const OUTPUT='nativeDark.css';
 const DARK='html.native-platform[data-theme="dark"]';
 

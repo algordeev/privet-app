@@ -1,0 +1,86 @@
+/* The app's lesson loop: compact top bar, answer tray with the robot's reaction, reveal progress and the
+   lesson-complete screen. App only (.native-app); the website's lesson demo keeps styles.css/iphone.css. */
+
+/* Top bar: close · progress · hearts · Аа (alphabet and settings). */
+.native-app .lesson-topbar { display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 8px; }
+.native-app .lesson-close { background: transparent; color: #5f6a62; }
+.native-app .lesson-bar { flex: 1; min-width: 0; height: 14px; border-radius: 7px; background: #e3e6dc; overflow: hidden; }
+.native-app .lesson-bar > span { display: block; height: 100%; border-radius: 7px; background: #3f9a62; box-shadow: inset 0 -4px 0 #00000014, inset 0 3px 0 #ffffff59; transition: width 450ms var(--spring); }
+.native-app .lesson-hearts { display: flex; align-items: center; gap: 4px; font-size: 17px; font-weight: 700; color: #c23a50; }
+.native-app .lesson-hearts b { font-weight: inherit; }
+.native-app .lesson-hearts svg { display: block; width: 22px; height: 22px; color: #e2506a; }
+.native-app .lesson-hearts .lesson-heart { display: block; }
+.native-app .lesson-aids-trigger { width: auto; min-width: 44px; height: 36px; padding: 0 10px; border-radius: 18px; background: #e9eee2; color: #246653; font-size: 15px; font-weight: 700; }
+.native-app .lesson-aids-trigger.active { background: #dbe6d2; }
+
+/* The Cyrillic guide row at the top of the Аа sheet. */
+.native-app .native-settings-alphabet { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 6px 0 12px; border-bottom: 1px solid #e3e7da; background: transparent; text-align: left; color: #2f4936; }
+.native-settings-alphabet-badge { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 36px; border-radius: 10px; background: #e9eee2; color: #246653; font-size: 13px; font-weight: 700; }
+.native-settings-alphabet strong { display: block; font-size: 13px; line-height: 1.4; font-weight: 500; }
+.native-settings-alphabet small { display: block; margin-top: 2px; color: #68795d; font-size: 11px; line-height: 1.5; }
+
+/* Answer tray: slides up over the bottom bar and holds the button, so feedback is never below the fold. */
+.native-app .lesson-tray { position: relative; z-index: 2; gap: 16px; padding: 20px 20px 10px; border-top: 0; border-radius: 22px 22px 0 0; box-shadow: 0 -8px 24px #232b2914; animation: lesson-tray-in 280ms var(--ease) backwards; }
+.native-app .lesson-tray.is-correct { background: #dcf1d8; }
+.native-app .lesson-tray.is-incorrect { background: #fde3de; }
+.native-app .lesson-tray-robot { position: absolute; left: 8px; top: -22px; width: 86px; height: 80px; }
+.native-app .lesson-tray-robot .native-robot { width: 86px; height: 80px; --native-robot-scale: .32; }
+.native-app .lesson-tray-sparkles svg { position: absolute; color: #f2b630; animation: lesson-sparkle 600ms var(--spring) 120ms backwards; }
+.native-app .lesson-tray-sparkles .s1 { left: -2px; top: -6px; width: 16px; height: 16px; }
+.native-app .lesson-tray-sparkles .s2 { left: 84px; top: 8px; width: 11px; height: 11px; animation-delay: 220ms; }
+.native-app .lesson-tray-sparkles .s3 { left: 94px; top: -14px; width: 13px; height: 13px; animation-delay: 300ms; }
+.native-app .lesson-tray-sparkles .s4 { left: -10px; top: 26px; width: 9px; height: 9px; animation-delay: 380ms; }
+.native-app .lesson-tray-copy { align-self: stretch; min-height: 52px; padding-left: 84px; text-align: left; }
+.native-app .lesson-tray-copy strong { display: flex; align-items: center; gap: 8px; font-family: 'Manrope', 'DM Sans', sans-serif; font-size: 22px; font-weight: 800; line-height: 1.2; letter-spacing: -.3px; }
+.native-app .lesson-tray-copy p { margin-top: 3px; font-size: 15px; line-height: 1.45; }
+.native-app .lesson-tray-copy .speak-heard-line { display: block; margin-top: 4px; font-size: 14px; }
+.native-app .lesson-tray.is-correct .lesson-tray-copy strong { color: #1e6b3d; }
+.native-app .lesson-tray.is-correct .lesson-tray-copy p, .native-app .lesson-tray.is-correct .speak-heard-line { color: #1f5a37; }
+.native-app .lesson-tray.is-incorrect .lesson-tray-copy strong { color: #a8321f; }
+.native-app .lesson-tray.is-incorrect .lesson-tray-copy p, .native-app .lesson-tray.is-incorrect .speak-heard-line { color: #8a2f20; }
+.native-app .lesson-tray-heart { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; background: #fff6f4; color: #a8321f; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0; }
+.native-app .lesson-tray-heart svg { width: 13px; height: 13px; color: #e2506a; }
+.native-app .lesson-tray .lesson-tray-button { min-height: 54px; border-radius: 16px; color: #fff; font-size: 17px; font-weight: 700; }
+.native-app .lesson-tray.is-correct .lesson-tray-button { background: #2a7d46; box-shadow: 0 4px 0 #1b5c32; }
+.native-app .lesson-tray.is-incorrect .lesson-tray-button { background: #c2442f; box-shadow: 0 4px 0 #8f3022; }
+.native-app .lesson-tray .lesson-tray-button:active { transform: translateY(2px); box-shadow: none; }
+@keyframes lesson-tray-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes lesson-sparkle { from { opacity: 0; transform: scale(.2) rotate(-40deg); } to { opacity: 1; transform: none; } }
+
+/* Phrase step: no decorative icon; the bottom bar shows how many phrases are left to reveal. */
+.native-app .vocab-reveal { padding-left: 16px; }
+.native-app .lesson-reveal-progress { position: relative; align-self: stretch; display: grid; place-items: center; min-height: 52px; border-radius: 16px; background: #e3e6dc; overflow: hidden; color: #3d4a41; font-size: 16px; }
+.native-app .lesson-reveal-progress > span { position: absolute; inset: 0 auto 0 0; background: #c9e2cf; transition: width 300ms var(--ease); }
+.native-app .lesson-reveal-progress > b { position: relative; font-weight: 700; }
+
+/* Lesson complete: no lesson controls; one headline, three tiles, what to practise, one primary button. */
+.native-app .lesson-done { display: flex; flex-direction: column; align-items: center; padding: 34px 0 12px; text-align: center; }
+.native-app .lesson-done .native-completion-companion { margin-bottom: 6px; }
+.native-app .lesson-done h3 { margin-top: 4px; font-family: 'Manrope', 'DM Sans', sans-serif; font-size: 32px; font-weight: 800; letter-spacing: -.8px; line-height: 1.1; }
+.native-app .lesson-done .lesson-done-line { margin-top: 8px; font-size: 17px; line-height: 1.45; color: #56615a; }
+.native-app .lesson-done-line [lang=ru] { font-weight: 600; color: #246653; }
+.native-app .lesson-done-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; width: 100%; margin-top: 26px; }
+.native-app .lesson-done-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-bottom: 12px; border: 2px solid var(--c); border-radius: 16px; background: var(--bg); overflow: hidden; }
+.native-app .lesson-done-tile > span { align-self: stretch; margin-bottom: 8px; padding: 5px 0 4px; background: var(--c); color: #fff; font-size: 13px; font-weight: 700; }
+.native-app .lesson-done-tile > strong { display: flex; align-items: center; font-family: 'Manrope', 'DM Sans', sans-serif; font-size: 24px; font-weight: 800; line-height: 1.2; color: #232b29; }
+.native-app .lesson-done-tile > strong svg { width: 20px; height: 20px; margin-right: 5px; color: #ef7d2e; }
+.native-app .lesson-done-tile > small { font-size: 13px; color: #4f5a52; }
+.native-app .lesson-done-tile.is-xp { --c: #93660a; --bg: #fff6dc; }
+.native-app .lesson-done-tile.is-accuracy { --c: #26773f; --bg: #eaf6e6; }
+.native-app .lesson-done-tile.is-streak { --c: #b04a10; --bg: #fff0e3; }
+.native-app .lesson-done .native-gem-award { justify-content: center; margin: 14px 0 0; }
+.native-app .lesson-done .lesson-done-practice { width: 100%; margin-top: 16px; padding: 14px 16px; border: 2px solid #e2e4da; border-radius: 16px; background: #fffdf7; text-align: left; }
+.native-app .lesson-done-practice strong { font-size: 15px; }
+.native-app .lesson-done-actions { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; margin-top: 22px; }
+.native-app .lesson-done-actions .button { width: 100%; }
+.native-app .lesson-done-actions .native-text-button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 8px; }
+
+/* A wrong choice is marked wrong: red edge and a ✕, not the neutral "selected" look. */
+.native-app .choice.selected.answer-incorrect { background: #fdeeeb; border-color: #c8432f; box-shadow: 0 0 0 1px #c8432f; }
+.native-app .choice.selected.answer-incorrect .selection-indicator { display: grid; place-items: center; background: #c8432f; border-color: #c8432f; color: #fff; font-size: 11px; font-weight: 700; }
+.native-app .choice.selected.answer-incorrect .selection-indicator:after { content: none; }
+
+@media (prefers-reduced-motion: reduce) {
+ .native-app .lesson-bar > span, .native-app .lesson-reveal-progress > span { transition: none; }
+ .native-app .lesson-tray, .native-app .lesson-tray-sparkles svg { animation: none; }
+}

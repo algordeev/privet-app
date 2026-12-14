@@ -141,16 +141,19 @@ try {
   const html=renderToStaticMarkup(createElement(NativeLesson));
   assert.ok(html.includes(lesson[index].title));
   assert.ok(html.includes('Return to app home'));
-  assert.ok(html.includes('Check answer'));
+  // The phrase step has nothing to check: its bar counts reveals until Continue.
+  assert.ok(html.includes(lesson[index].kind==='vocabulary'?'Reveal all':'Check answer'));
   for(const marker of ['lesson-phone','ios-status-bar','ios-island','ios-home-area','phone-hardware-key','Demo connection'])assert.ok(!html.includes(marker));
   assert.ok(!html.includes('native-companion-status'));
   assert.ok(!html.includes('native-companion-feedback')); // No large persistent lesson companion.
   const wrong={...s,progress:{...s.progress,attempts:1,feedback:'incorrect'}};
   storage.set(NATIVE_SESSION_KEY,JSON.stringify(wrong));
   const feedback=renderToStaticMarkup(createElement(NativeLesson));
-  assert.ok(feedback.includes('native-companion-feedback'));
-  assert.ok(feedback.includes('A little practice. You’ve got this.'));
-  assert.ok(!feedback.includes('data-expression="encouraging"')); // Restoring old feedback does not replay a reaction.
+  // Feedback is the answer tray: a short title, the robot holding its try-again face, and Try again inside it.
+  assert.ok(feedback.includes('lesson-tray is-incorrect'));
+  assert.ok(feedback.includes('Not quite'));
+  assert.ok(feedback.includes('data-expression="oops"'));
+  assert.ok(feedback.includes('>Try again</button>'));
  }
  console.log('PASS: all five native exercise views reuse LessonPanel without fake device chrome or answer leaks.');
  storage.clear();storage.set(FIRST_RUN_KEY,JSON.stringify(completedFirstRun));
@@ -163,8 +166,10 @@ try {
  const completed={...freshSession(),progress:{...freshSession().progress,index:5,results:[true,false,true,true,true],complete:true}};
  storage.set(NATIVE_SESSION_KEY,JSON.stringify(completed));
  const results=renderToStaticMarkup(createElement(NativeLesson));
- assert.ok(results.includes('Replay the lesson'));
- assert.ok(results.includes('Progress saved on this iPhone.'));
+ assert.ok(results.includes('Replay lesson'));
+ assert.ok(results.includes('Lesson complete!'));
+ // No lesson controls on the results screen: only the ✕ home (no progress bar, hearts or Аа).
+ assert.ok(results.includes('lesson-topbar is-done')&&!results.includes('lesson-bar')&&!results.includes('lesson-hearts')&&!results.includes('lesson-aids-trigger'));
  assert.ok(!results.includes('Check answer'));
  const completedHome=renderToStaticMarkup(createElement(RuntimeApp));
  // A passed lesson sits under Completed as a row with its score; tapping it shows See your results.
@@ -172,11 +177,12 @@ try {
  assert.ok(completedHome.includes('Completed · <!-- -->1')||completedHome.includes('Completed · 1'));assert.ok(/home-row-score">\d+\/7 ✓/.test(completedHome.replace(/<!-- -->/g,'')));
  assert.ok(connectedGreeting().includes('Молодец! You finished Café essentials.'));
  assert.ok(!completedHome.includes('Practise again'));
- assert.ok(results.includes('You practised greetings, tea and coffee, ordering tea, and saying thank you.'));
+ assert.ok(results.includes('Café essentials is complete.'));
  storage.set(COMPANION_PREFERENCE_KEY,'false');
  const settings=renderToStaticMarkup(createElement(NativeLesson,{settings:true}));
  assert.ok(!settings.includes('Companion reactions'));
- assert.ok(settings.includes('aria-label="Learning aids"'));
+ assert.ok(settings.includes('aria-label="Alphabet and lesson settings"'));
+ assert.ok(settings.includes('Cyrillic guide'));
  assert.ok(!settings.includes('MAKE READING EASIER'));
  assert.ok(!settings.includes('Changes apply immediately.'));
  assert.ok(!settings.includes('native-settings-title'));
@@ -194,7 +200,7 @@ try {
   // No recogniser here, so speaking steps show their quiet version (listening choice or typed reply).
   assert.ok(html.includes(presentExercise(exercise,false).title));assert.ok(html.includes('Nice to meet you'));
   // A quiet Reply ("Hear it") has nothing to check: its button is Continue.
-  assert.ok(html.includes(hearsReply(exercise,false)?'Continue':'Check answer'));
+  assert.ok(html.includes(exercise.kind==='vocabulary'?'Reveal all':hearsReply(exercise,false)?'Continue':'Check answer'));
   assert.ok(!html.includes('Café essentials'));assert.ok(!html.includes('Ваш чай.'));
   if(exercise.id==='type'){assert.ok(html.includes('“Bye!”'));assert.ok(!html.includes('пока'));}
  }
@@ -203,7 +209,7 @@ try {
  assert.ok(secondPartial.includes('Continue lesson'));assert.ok(connectedGreeting(introductionsLesson).includes('Shall we pick up where we left off?'));
  storage.set(sessionKey(introductionsLesson),JSON.stringify(completed));
  const secondResults=renderToStaticMarkup(createElement(SecondLesson));
- assert.ok(secondResults.includes('You practised introducing yourself'));assert.ok(secondResults.includes('Очень приятно! → Nice to meet you!'));
+ assert.ok(secondResults.includes('Nice to meet you is complete.'));assert.ok(secondResults.includes('Очень приятно! → Nice to meet you!'));
  storage.set(sessionKey(introductionsLesson),JSON.stringify({...completed,progress:{...completed.progress,results:Array(5).fill(true)}}));
  assert.ok(renderToStaticMarkup(createElement(SecondLesson)).includes('Анна was just our example.'));
  const secondHome=renderToStaticMarkup(createElement(RuntimeApp));assert.ok(connectedGreeting(introductionsLesson).includes('Молодец! You finished Nice to meet you.'));
@@ -216,7 +222,7 @@ try {
    storage.set(sessionKey(definition),JSON.stringify({version:LESSON_DATA_VERSION,...freshSession(),progress:{...freshSession().progress,index,results:Array(index).fill(true)}}));
    // No recogniser in this shell: speaking steps render their quiet version.
    const shown=presentExercise(exercise,false);
-   const html=renderToStaticMarkup(createElement(CurriculumLesson));assert.ok(html.includes(shown.title));assert.ok(html.includes(definition.title));assert.ok(html.includes('Open Cyrillic guide'));
+   const html=renderToStaticMarkup(createElement(CurriculumLesson));assert.ok(html.includes(shown.title));assert.ok(html.includes(definition.title));assert.ok(html.includes('Alphabet and lesson settings'));
    // Listening hides option readings until answered: they would give away the sound.
    const readingCount=shown.kind==='listen'?0:(shown.choices??[]).filter(choice=>/[а-яё]/iu.test(choice)).length+(shown.exchange?1:0)+(shown.pairs?.length??0);
    assert.equal((html.match(/class="native-russian-reading"/g)??[]).length,readingCount,`${definition.id}/${exercise.id}: all visible Russian options/dialogue have readings`);

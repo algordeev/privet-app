@@ -46,3 +46,10 @@
 /* Plus plans: the chosen plan is unmistakable (solid mint border, mint tint, chunky edge); the other is a plain card. */
 :where(html.native-platform[data-theme="dark"]) .native-app .plus-plans button { border-color:var(--dk-line); }
 :where(html.native-platform[data-theme="dark"]) .native-app .plus-plans button[aria-checked=true] { border-color:var(--dk-button); background-color:rgba(63,212,154,.14); box-shadow:0 4px 0 var(--dk-button-edge); }
+
+/* Lesson loop (src/lessonLoop.css): the answer tray's bright buttons take dark text and a deeper edge,
+   the streak flame stays orange, and the result tiles' coloured headers take dark text. */
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-tray.is-correct .lesson-tray-button { color:var(--dk-button-ink); box-shadow:0 4px 0 #2a9e5a; }
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-tray.is-incorrect .lesson-tray-button { color:#2b0a12; box-shadow:0 4px 0 #b8445a; }
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-done-tile > strong svg { color:#ff9f1c; }
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-done-tile > span { color:var(--dk-bg); }

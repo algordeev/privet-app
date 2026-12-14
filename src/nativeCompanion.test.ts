@@ -28,7 +28,7 @@ test('native feedback is concise, varied, and incorrect reactions never expose a
   assert.equal(nativeLessonReaction(p),null);
   assert.equal(nativeLessonReaction({...p,feedback:'correct'})?.expression,'happy');
   const r=nativeLessonReaction({...p,feedback:'incorrect'})!;
-  assert.equal(r.expression,'encouraging');assert.ok(r.message.length<65);
+  assert.equal(r.expression,'oops');assert.ok(r.message.length<65);
   for(const answer of ['Спасибо','спасибо','Я хочу','кофе','coffee','Привет'])assert.ok(!r.message.includes(answer));
  }
  assert.notEqual(nativeLessonReaction({...initialProgress(),attempts:1,feedback:'incorrect'})?.message,nativeLessonReaction({...initialProgress(),attempts:2,feedback:'incorrect'})?.message);
@@ -37,7 +37,7 @@ test('actual correct/incorrect transitions emit once, settling motion preserves 
  const h=harness();h.actor.navigate('lesson');
  const before=initialProgress();const after=progressReducer(before,{type:'check',value:'wrong'});
  h.actor.transition(before,after,{type:'check',value:'wrong'});
- assert.equal(h.view.expression,'encouraging');const revision=h.view.revision,message=h.view.message;
+ assert.equal(h.view.expression,'oops');const revision=h.view.revision,message=h.view.message;
  h.actor.transition(before,after,{type:'check',value:'wrong'});assert.equal(h.view.revision,revision);assert.equal(h.timers.size,1);
  h.settle();assert.equal(h.view.expression,'idle');assert.equal(h.view.message,message);
  const retry=progressReducer(after,{type:'retry'});h.actor.transition(after,retry,{type:'retry'});assert.equal(h.view.message,'');

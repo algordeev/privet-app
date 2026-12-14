@@ -3,7 +3,7 @@ import type {LessonSnapshot} from './session.ts';
 import {PRODUCT} from './config.ts';
 
 export const COMPANION_PREFERENCE_KEY=`${PRODUCT.storageKey}-native-companion-reactions`;
-export type NativeExpression='idle'|'greeting'|'happy'|'encouraging'|'celebrating';
+export type NativeExpression='idle'|'greeting'|'happy'|'encouraging'|'oops'|'celebrating';
 export type NativeCompanionView={expression:NativeExpression;message:string;revision:number;scope:'home'|'lesson';enabled:boolean;active:boolean};
 export function initialCompanion(enabled=true):NativeCompanionView {
  return {expression:'idle',message:'',revision:0,scope:'home',enabled,active:true};
@@ -24,7 +24,7 @@ export function nativeLessonReaction(progress:Progress):{expression:NativeExpres
  // A first try that extends a combo of two or more: the same moment the physical companion goes "on fire".
  if(progress.feedback==='correct'&&progress.attempts===1&&progress.combo>=2)return {expression:'celebrating',message:`${stepCounts[progress.combo]??progress.combo} in a row!${progress.combo>=3?' You’re on fire.':''}`};
  const n=(progress.index+Math.max(0,progress.attempts-1))%3;
- return progress.feedback==='correct'?{expression:'happy',message:correct[n]}:{expression:'encouraging',message:encouraging[n]};
+ return progress.feedback==='correct'?{expression:'happy',message:correct[n]}:{expression:'oops',message:encouraging[n]};
 }
 
 // Events are emitted by actual lesson transitions, never by render/effect polling.
