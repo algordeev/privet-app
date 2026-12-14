@@ -118,6 +118,9 @@ try{
   const clipped=await evaluate(()=>[...document.querySelectorAll('.native-home-header button,.native-home-header .wordmark')].filter(el=>{const r=el.getBoundingClientRect();return r.left<0||r.right>innerWidth;}).map(el=>el.textContent));
   assert.deepEqual(clipped,[],'Header controls must fit, not merely be clipped');
  }
+ // The open lesson's title: the progress bar's label names it (the top bar shows no title); on results, the summary line does.
+ const lessonTitle=()=>evaluate(()=>{const bar=document.querySelector('.lesson-bar');if(bar)return bar.getAttribute('aria-label').replace(/: lesson progress$/,'');return document.querySelector('#native-completion-summary')?.textContent.match(/Молодец! (.+) is complete\./)?.[1]??'';});
+ const openGuide=async()=>{await click('[aria-label="Alphabet and lesson settings"]');await click('.native-settings-alphabet');};
  const click=async(selector,text)=>{
   if(process.env.PRIVET_INTERACTION_DEBUG)console.log(`CLICK ${selector} ${text??''}`);
   await until(({selector,text})=>[...document.querySelectorAll(selector)].some(el=>!el.disabled&&(!text||(el.matches('.choice')?(el.querySelector('.native-choice-copy')?el.querySelector('.choice-number').textContent+el.querySelector('.native-choice-copy > span').textContent:el.textContent):el.textContent).trim().replace(/\s*[→↻∞]\s*$/,'').trim()===text)),{selector,text});
@@ -202,7 +205,7 @@ try{
   await until(()=>!!document.querySelector('.lesson-bottom'));
   assert.equal((await stored(SUBSCRIPTION_KEY)).plan,'monthly');
   assert.equal((await stored(NATIVE_SESSION_KEY)).progress.hearts,3);assert.equal((await stored(NATIVE_SESSION_KEY)).progress.failed,false);
-  assert.ok(await evaluate(()=>document.querySelector('.lesson-vitals').textContent.includes('Unlimited hearts')));
+  assert.ok(await evaluate(()=>document.querySelector('.lesson-hearts').getAttribute('aria-label')==='Unlimited hearts'));
   await click('.lesson-bottom .button','Try again');await click('.choice','1tea');await click('.lesson-bottom .button','Check answer');
   assert.equal((await stored(NATIVE_SESSION_KEY)).progress.hearts,3,'Plus wrong answer must not consume a heart');
   await click('[aria-label="Return to app home"]');await click('[aria-label="Open your profile and statistics"]');
@@ -255,15 +258,15 @@ try{
   let stats=await stored(NATIVE_STATS_KEY);assert.equal(stats.gems.freezes,0);assert.deepEqual(stats.frozen,['2026-10-16']);assert.equal(stats.days[today],1);
   assert.equal(stats.gems.balance,70);assert.deepEqual(stats.latest.gemAward,{finish:5,perfect:5,streakWeek:0});
   assert.ok(await evaluate(()=>document.querySelector('.native-gem-award').textContent.includes('+5 lesson')));
-  await click('.native-next-lesson','Continue to Lesson 2');
-  assert.equal(await evaluate(()=>document.querySelector('.app-navigation strong').textContent),'Nice to meet you');
+  await click('.native-next-lesson','Continue');
+  assert.equal(await lessonTitle(),'Nice to meet you');
   assert.ok(await evaluate(()=>document.querySelector('h3').textContent.includes('From hello')));
   assert.equal((await stored(NATIVE_SESSION_KEY)).progress.complete,true);
   assert.equal((await stored(NATIVE_STATS_KEY)).days[today],1,'Moving to Lesson 2 must not record another finish');
   assert.equal((await stored(sessionKey(nativeLessons[1]))).progress.index,0);
 
   const resumed=freshSession();resumed.progress.index=2;resumed.progress.results=[true,true];resumed.tokens=['Меня'];
-  await open({[NATIVE_SESSION_KEY]:finalStep(),[sessionKey(nativeLessons[1])]:resumed});await startCafe();await click('.lesson-bottom .button','Continue');await click('.native-next-lesson','Continue to Lesson 2');
+  await open({[NATIVE_SESSION_KEY]:finalStep(),[sessionKey(nativeLessons[1])]:resumed});await startCafe();await click('.lesson-bottom .button','Continue');await click('.native-next-lesson','Continue');
   // Version 1 step 3 (the sentence) is step 4 now, after the new Repeat.
   assert.equal((await stored(sessionKey(nativeLessons[1]))).progress.index,3,JSON.stringify(await stored(sessionKey(nativeLessons[1]))));
   await until(()=>!!document.querySelector('.sentence-answer'));
@@ -297,7 +300,7 @@ try{
   await click('.streak-link','Get one');await until(()=>!!document.querySelector('#native-gems-title'));
   await click('[aria-label="Back to home"]');await click('#native-streak-open');await click('.streak-practice');
   await until(()=>!!document.querySelector('.lesson-bottom'));
-  assert.equal(await evaluate(()=>document.querySelector('.app-navigation strong').textContent),nativeLessons[0].title,'Practice opens the first lesson not passed');
+  assert.equal(await lessonTitle(),nativeLessons[0].title,'Practice opens the first lesson not passed');
   await click('[aria-label="Return to app home"]');
   // Cover every exercise layout, not just the meaning/paused screens above.
   for(const definition of nativeLessons){for(let index=0;index<definition.exercises.length;index++){
@@ -336,7 +339,7 @@ try{
   await click('.keyboard-switch .native-text-button','Use letter buttons');await until(()=>!!document.querySelector('.translation-display'));
   for(const l of Array.from('асибо'))await letter(l);assert.equal(await shown(),'спасибо');await assertNativeLayout();
   assert.equal(await evaluate(()=>[...document.querySelectorAll('.letter-bank button[lang]')].every(b=>b.disabled)),true,'A full answer takes no more letters');
-  await click('.lesson-bottom .button','Check answer');await until(()=>!!document.querySelector('.feedback.correct'));
+  await click('.lesson-bottom .button','Check answer');await until(()=>!!document.querySelector('.lesson-tray.is-correct'));
   assert.equal(await evaluate(()=>!!document.querySelector('.keyboard-switch')),false,'No switch once answered');
   console.log('PASS: typing uses letter buttons (with their sounds) in one box per letter, Lesson 1 gives the first letter, a full answer takes no more letters; the iPhone keyboard is opt-in, keeps the typed letters, and switches back.');
  }
@@ -363,10 +366,10 @@ try{
   assert.deepEqual(await scheduled(),['daily 17 19:00','daily 18 19:00','daily 19 19:00','daily 20 19:00','daily 21 19:00','daily 22 19:00','daily 23 19:00','last-call 17 21:00']);
   // Tapping a reminder opens the next lesson (the first not passed); during a lesson it changes nothing.
   await evaluate(()=>window.__tapNotification('daily'));await until(()=>!!document.querySelector('.lesson-bottom'));
-  assert.equal(await evaluate(()=>document.querySelector('.app-navigation strong').textContent),nativeLessons[0].title,'A tapped reminder opens the next lesson');
+  assert.equal(await lessonTitle(),nativeLessons[0].title,'A tapped reminder opens the next lesson');
   await click('[aria-label="Return to app home"]');await openCard(nativeLessons[1].id);await until(()=>!!document.querySelector('.lesson-bottom'));
   await evaluate(()=>window.__tapNotification('last-call'));await pause(300);
-  assert.equal(await evaluate(()=>document.querySelector('.app-navigation strong').textContent),nativeLessons[1].title,'A tap never interrupts a lesson in progress');
+  assert.equal(await lessonTitle(),nativeLessons[1].title,'A tap never interrupts a lesson in progress');
   await click('[aria-label="Return to app home"]');
   // Settings: a later time pauses the last call; switching off clears everything.
   await click('#native-settings-open');assert.ok(await evaluate(()=>document.querySelector('[aria-label="Daily reminder"]').checked));
@@ -408,12 +411,12 @@ try{
   assert.deepEqual(await evaluate(()=>[...document.querySelectorAll('.native-russian-reading')].map(node=>node.textContent)),['vash chai','spa-SEE-ba','pri-VET','ya ha-CHU chai']);
   await capture(`latin-exchange-${viewport.width}`);
   await click('.choice','1Спасибо!');const before=await stored(NATIVE_SESSION_KEY);
-  await click('[aria-label="Lesson display settings"]');await click('[aria-label="Pronunciation help"]');await click('[aria-label="Lesson display settings"]');
+  await click('[aria-label="Alphabet and lesson settings"]');await click('[aria-label="Pronunciation help"]');await click('[aria-label="Alphabet and lesson settings"]');
   assert.equal(await evaluate(()=>document.querySelectorAll('.native-russian-reading').length),0);
-  await click('[aria-label="Open Cyrillic guide"]');await assertLetterExamples();assert.ok(await evaluate(()=>!document.querySelector('.native-letter-print')),'No letter print icons without a connected printer');await click('[aria-label="Close Cyrillic guide"]');
+  await openGuide();await assertLetterExamples();assert.ok(await evaluate(()=>!document.querySelector('.native-letter-print')),'No letter print icons without a connected printer');await click('[aria-label="Close Cyrillic guide"]');
   assert.deepEqual(await stored(NATIVE_SESSION_KEY),before,'Guide and pronunciation toggles preserve selection, progress and rewards');
   await open({},initialTime,true);await startCafe();assert.equal(await evaluate(()=>document.querySelectorAll('.native-russian-reading').length),0,'Reading preference survives reload');
-  await click('[aria-label="Lesson display settings"]');await click('[aria-label="Pronunciation help"]');await click('[aria-label="Lesson display settings"]');
+  await click('[aria-label="Alphabet and lesson settings"]');await click('[aria-label="Pronunciation help"]');await click('[aria-label="Alphabet and lesson settings"]');
   assert.equal(await evaluate(()=>document.querySelectorAll('.native-russian-reading').length),4);
   assert.equal((await stored(NATIVE_SESSION_KEY)).selected,'Спасибо!','Persist the canonical Russian choice, never its Latin reading');
   console.log(`PASS ${viewport.width}×${viewport.height}: dialogue/choice Latin readings follow pronunciation settings and reload, preserve answers/session, and alphabet readings stay available with help off.`);
@@ -433,14 +436,15 @@ try{
  assert.deepEqual(await codes(),[5,6]);assert.equal((await evaluate(()=>window.__speechTaps)).length,1);
  // Voice refresh and unrelated settings renders never emit physical commands.
  await evaluate(()=>{for(const fn of window.__voiceListeners)fn();});
- await click('[aria-label="Lesson display settings"]');await click('[aria-label="Stress marks"]');await click('[aria-label="Lesson display settings"]');
+ await click('[aria-label="Alphabet and lesson settings"]');await click('[aria-label="Stress marks"]');await click('[aria-label="Alphabet and lesson settings"]');
  assert.deepEqual(await codes(),[5,6]);
  await evaluate(()=>{window.__russianAudio=false;for(const fn of window.__voiceListeners)fn();});
  await until(()=>!document.querySelector('.word-audio'));assert.deepEqual(await codes(),[5,6]);
  await evaluate(()=>{window.__russianAudio=true;for(const fn of window.__voiceListeners)fn();});
  for(let n=0;n<5;n++)await evaluate(n=>document.querySelectorAll('.vocab-reveal')[n].click(),n);
- await click('.lesson-bottom .button','Check answer');await click('.lesson-bottom .button','Continue');
- assert.deepEqual((await codes()).slice(-2),[1,6]);
+ await click('.lesson-bottom .button','Continue');
+ // The phrase step's Continue grades and moves straight on (no feedback tray), so the robot goes to THINKING for the next step.
+ assert.equal((await codes()).at(-1),6);
  // Step 2 is the new Repeat; with no recogniser here it is its quiet listening choice.
  await click('.choice','1Приве́т!');await click('.lesson-bottom .button','Check answer');await click('.lesson-bottom .button','Continue');
  await evaluate(()=>{window.__bleCommands=[];});await click('.round-audio');await click('.lesson-hint-button');
@@ -489,13 +493,13 @@ try{
  ]){
   await open(scenario.seed);await connectAtHome();await openCard(scenario.id);
   assert.deepEqual(await codes(),[scenario.command],scenario.name);
-  assert.equal(await evaluate(()=>document.querySelector('.app-navigation strong').textContent),nativeLessons.find(lesson=>lesson.id===scenario.id).title);
+  assert.equal(await lessonTitle(),nativeLessons.find(lesson=>lesson.id===scenario.id).title);
   assert.ok(!(await codes()).includes(3),'Saved completion must never replay CELEBRATE');
   const expected=[scenario.command];
   if(scenario.name.startsWith('completed')){
-   await click('.completion button','Replay the lesson');expected.push(6);
+   await click('.completion button','Replay lesson');expected.push(6);
    assert.deepEqual(await codes(),expected,'Replay replaces the reset with THINKING, with no intermediate IDLE write');
-   assert.ok(await evaluate(()=>document.querySelector('.lesson-step-count').textContent.includes('STEP 1 OF 7')));
+   assert.ok(await evaluate(()=>document.querySelector('.lesson-bar').getAttribute('aria-valuetext')==='0 of 7 steps complete'));
   }
   await click('[aria-label="Return to app home"]');assert.deepEqual(await codes(),[...expected,4],`${scenario.name}: close sends IDLE`);
  }
@@ -506,16 +510,15 @@ try{
  // Latest finished practice can be lower without reducing the Home high score.
  const lowerResult={...complete,progress:{...complete.progress,results:[true,true,false,false,false]}};
  await open({[NATIVE_SESSION_KEY]:lowerResult,[savedKey(nativeLessons[0])]:{preferences:{stress:false,pronunciation:true},bestFirstTry:5,completion:{results:Array(5).fill(true),date:'2026-10-23',hearts:3,bestCombo:5}}});
- await startCafe();assert.ok(await evaluate(()=>document.querySelector('.completion .score').textContent.includes('4/ 7')),'2 of 5 saved before speaking, plus its two speaking steps');
- assert.ok(await evaluate(()=>document.querySelector('.completion .score').textContent.includes('Correct on firstsubmission')));
- await click('[aria-label="Return to app home"]');
+ await startCafe();assert.ok(await evaluate(()=>document.querySelector('.lesson-done-tile.is-accuracy').textContent.includes('4 of 7 first try')),'2 of 5 saved before speaking, plus its two speaking steps');
+ await click('.lesson-topbar.is-done .lesson-close'); // Results have no lesson controls: the ✕ goes home.
  assert.ok(await evaluate(()=>{const el=document.querySelector('#native-card-cafe').closest('.home-row,.home-hero');return (el.querySelector('.home-row-score')?.textContent??el.querySelector('.home-hero-meta').textContent).includes('7/7');}),'Home keeps the best first-try score (a 1.0 perfect 5/5 counts its new speaking steps as done) (café is still the big card you opened)');
  const latestPractice=await stored(savedKey(nativeLessons[0]));assert.equal(latestPractice.bestFirstTry,7);assert.equal(latestPractice.completion.results.filter(Boolean).length,4);
  // A replay is a new attempt, not a revocation of previously earned completion.
  for(const definition of [nativeLessons[0],nativeLessons[2]]){
   const steps=definition.exercises.length,finished={...complete,progress:{...complete.progress,index:steps,results:Array(steps).fill(true)}};
   await open({[sessionKey(definition)]:finished});await openCard(definition.id);
-  await click('.completion button','Replay the lesson');await click('[aria-label="Return to app home"]');
+  await click('.completion button','Replay lesson');await click('[aria-label="Return to app home"]');
   for(let reload=0;reload<2;reload++){
    // Right after closing it the lesson is still the big card you opened; after a reload it is a Completed row.
    const card=await evaluate(id=>{const el=document.querySelector(`#native-card-${id}`).closest('.home-row,.home-hero');const big=el.classList.contains('home-hero');return {big,score:big?el.querySelector('.home-hero-meta').textContent:el.querySelector('.home-row-score')?.textContent,action:el.querySelector(big?'.button.teal':'.button').textContent,sub:big?el.querySelector('.home-kicker').textContent:el.querySelector('h2 span').textContent};},definition.id);
@@ -524,15 +527,15 @@ try{
    else{assert.equal(card.score,`${steps}/${steps} ✓`,'Still passed, with its score');assert.equal(card.action,`Show ${definition.title}`,'The row expands into the big card');assert.equal(card.sub,"Practice again");}
    if(reload===0)await open({},initialTime,true);
   }
-  await openCard(definition.id,'Continue practice');assert.ok(await evaluate(steps=>document.querySelector('.lesson-step-count').textContent.includes(`STEP 1 OF ${steps}`),steps));
+  await openCard(definition.id,'Continue practice');assert.ok(await evaluate(steps=>document.querySelector('.lesson-bar').getAttribute('aria-valuetext')===`0 of ${steps} steps complete`,steps));
  }
  await open({[lesson2Key]:complete});await connectAtHome();await openCard(nativeLessons[1].id);
- assert.deepEqual(await evaluate(()=>[...document.querySelectorAll('.completion > button')].map(el=>({label:el.textContent.replace(/[→↻]/g,'').trim(),primary:el.classList.contains('teal')}))),[{label:'Continue to Lesson 3',primary:true},{label:'Replay the lesson',primary:false}],'Lesson 2 offers the next catalogue lesson and replay underneath');
- await click('[aria-label="Return to app home"]');assert.ok(await evaluate(()=>!!document.querySelector('.native-home-scroll')));
- assert.deepEqual(await codes(),[4,4],'Completion home action uses the existing close/IDLE path');
+ assert.deepEqual(await evaluate(()=>[...document.querySelectorAll('.completion .lesson-done-actions > button')].map(el=>({label:el.textContent.replace(/[→↻]/g,'').trim(),primary:el.classList.contains('teal')}))),[{label:'Continue',primary:true},{label:'Replay lesson',primary:false}],'Lesson 2: one Continue (to the next lesson), then replay as a link');
+ await click('.lesson-topbar.is-done .lesson-close');assert.ok(await evaluate(()=>!!document.querySelector('.native-home-scroll')));
+ assert.deepEqual(await codes(),[4,4],'The results ✕ uses the existing close/IDLE path');
  assert.equal((await stored(lesson2Key)).progress.complete,true,'Returning home preserves completed results');
  await open({[NATIVE_SESSION_KEY]:complete,[lesson2Key]:meaning()});await connectAtHome();await startCafe();
- assert.deepEqual(await codes(),[4]);await click('.native-next-lesson','Continue to Lesson 2');
+ assert.deepEqual(await codes(),[4]);await click('.native-next-lesson','Continue');
  assert.deepEqual(await codes(),[4,6],'Direct lesson-view switch uses active target, not completed previous lesson');
  await open();await startCafe();await click('[aria-label="Return to app home"]');await openCard(nativeLessons[1].id);
  assert.deepEqual(await codes(),[],'Disconnected lesson entries/close must send nothing');
@@ -586,7 +589,7 @@ try{
   await click('[aria-label="Back to home"]');assert.equal((await stored(CYRILLIC_KEY)).status,'completed');
   await click('#native-quick-open');for(let n=0;n<3;n++)await click('.native-quick-actions .button','Continue');
   await click('.native-quick-actions .button','Finish quick start');await click('.native-quick-actions .button','Start Lesson 1');
-  assert.ok(await evaluate(()=>document.querySelector('.lesson-step-count').textContent.includes('STEP 1')));
+  assert.ok(await evaluate(()=>document.querySelector('.lesson-bar').getAttribute('aria-valuenow')==='0'));
   assert.equal(await evaluate(()=>!!document.querySelector('#native-cyrillic-recommendation')),false);
   await click('[aria-label="Return to app home"]');await click('#native-settings-open');await click('.native-profile-scroll .native-text-button','Reset saved lesson & preferences');
   const beforeReset=await storageSnapshot();assert.equal((await stored(CYRILLIC_KEY)).status,'completed','Opening reset confirmation preserves progress');await click('.native-confirmation-cancel');assert.deepEqual(await storageSnapshot(),beforeReset,'Cancel reset removes nothing');
@@ -600,7 +603,7 @@ try{
    await open({[NATIVE_SESSION_KEY]:session});await startCafe();
    const saved=await stored(NATIVE_SESSION_KEY);
    const top=await evaluate(()=>{const pane=document.querySelector('.lesson-scroll');pane.scrollTop=45;return pane.scrollTop;});
-   await click('[aria-label="Open Cyrillic guide"]');await until(()=>!!document.querySelector('#native-alphabet-guide:modal'));
+   await openGuide();await until(()=>!!document.querySelector('#native-alphabet-guide:modal'));
    const visibleSheet=await evaluate(()=>{const panel=document.querySelector('#native-alphabet-guide .native-sheet-panel'),scroll=document.querySelector('#native-alphabet-guide .native-sheet-scroll');const r=panel.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height,body:scroll.clientHeight};});
    assert.ok(visibleSheet.top>=0&&visibleSheet.bottom<=viewport.height+1&&visibleSheet.height>viewport.height*.75&&visibleSheet.body>200,`Guide body must fit and be readable: ${JSON.stringify(visibleSheet)}`);
 
@@ -614,10 +617,10 @@ try{
    await click('[aria-label="Close Cyrillic guide"]');
    assert.deepEqual(await stored(NATIVE_SESSION_KEY),saved,'Guide preserves choice, sentence or typed input');
    assert.equal(await evaluate(()=>document.querySelector('.lesson-scroll').scrollTop),top,'Lesson scroll is preserved');
-   assert.equal(await evaluate(()=>document.activeElement.getAttribute('aria-label')),'Open Cyrillic guide');
+   assert.equal(await evaluate(()=>document.activeElement.getAttribute('aria-label')),'Alphabet and lesson settings');
    // The reference remains available with inline pronunciation disabled.
-   await click('[aria-label="Lesson display settings"]');await click('[aria-label="Pronunciation help"]');await click('[aria-label="Lesson display settings"]');
-   await click('[aria-label="Open Cyrillic guide"]');assert.ok(await evaluate(()=>!!document.querySelector('#native-alphabet-guide:modal')));await click('[aria-label="Close Cyrillic guide"]');
+   await click('[aria-label="Alphabet and lesson settings"]');await click('[aria-label="Pronunciation help"]');await click('[aria-label="Alphabet and lesson settings"]');
+   await openGuide();assert.ok(await evaluate(()=>!!document.querySelector('#native-alphabet-guide:modal')));await click('[aria-label="Close Cyrillic guide"]');
   }
   console.log(`PASS ${viewport.width}×${viewport.height}: optional recommendation/skip, persisted quick-start resume/review/reset, no rewards/progress changes; contextual/full alphabet and unchanged choice/sentence/typed input, scroll/focus; no-audio fallback.`);
  }
@@ -630,7 +633,7 @@ try{
   window.__sheetViewport=Object.assign(new EventTarget(),{height:420,offsetTop:35});
   Object.defineProperty(window,'visualViewport',{configurable:true,value:window.__sheetViewport});
  });
- await click('[aria-label="Open Cyrillic guide"]');
+ await openGuide();
  const sheetBounds=()=>evaluate(()=>{const r=document.querySelector('.native-sheet-panel').getBoundingClientRect();return {top:r.top,bottom:r.bottom,body:document.querySelector('.native-sheet-scroll').clientHeight};});
  let bounds=await sheetBounds();assert.ok(bounds.top>=35&&bounds.bottom<=455&&bounds.body>150,JSON.stringify(bounds));
  await evaluate(()=>{window.__sheetViewport.height=300;window.__sheetViewport.offsetTop=20;window.__sheetViewport.dispatchEvent(new Event('resize'));});
@@ -642,7 +645,7 @@ try{
  console.log('PASS: sheet bounds/scrolling track offset and resized visual viewports; Skip produces a persistent compact, reopenable card.');
  // Guide audio shares the real pronunciation lifecycle and semantic callbacks.
  russianAudio=true;await open({[NATIVE_SESSION_KEY]:meaning()});await connectAtHome();await startCafe();
- await evaluate(()=>{window.__bleCommands=[];});await click('[aria-label="Open Cyrillic guide"]');await click('#native-alphabet-guide .native-letter-audio');
+ await evaluate(()=>{window.__bleCommands=[];});await openGuide();await click('#native-alphabet-guide .native-letter-audio');
  assert.deepEqual(await codes(),[5,6],'Guide audio uses LISTENING then successful-end THINKING');
  await evaluate(()=>{window.__bleCommands=[];});await click('#native-alphabet-guide .native-letter-sound');assert.deepEqual(await codes(),[5,6],'Letter speech shares the guide LISTENING/THINKING callbacks');
  await evaluate(()=>{window.__bleCommands=[];window.__holdSpeech=true;});await click('#native-alphabet-guide .native-letter-audio');
@@ -650,7 +653,7 @@ try{
  await click('[aria-label="Close Cyrillic guide"]');await evaluate(()=>window.__lateGuideEnd?.());assert.deepEqual(await codes(),[5],'Closing guide invalidates pending speech completion');
  await click('.choice','2coffee');await click('.lesson-bottom .button','Check answer');await evaluate(()=>window.__lateGuideEnd?.());assert.deepEqual(await codes(),[5,1],'Stale guide audio cannot overwrite correct feedback');
  // The second lesson has the same header/reference without changing its session.
- await open({[sessionKey(nativeLessons[1])]:meaning()});await openCard(nativeLessons[1].id);await click('[aria-label="Open Cyrillic guide"]');await click('[aria-label="Close Cyrillic guide"]');
+ await open({[sessionKey(nativeLessons[1])]:meaning()});await openCard(nativeLessons[1].id);await openGuide();await click('[aria-label="Close Cyrillic guide"]');
  console.log('PASS: guide audio uses the shared controller and guarded LISTENING/THINKING callbacks; closing cancels stale completion; both lessons expose the reference.');
  // Exercise real pointer capture with mouse and touch, not synthetic .click().
  for(const [lesson,words,input] of [[nativeLessons[0],['чай','Я','хочу'],'mouse'],[nativeLessons[1],['Анна','Меня','зовут'],'touch']]){
@@ -695,7 +698,7 @@ try{
   const index=definition.exercises.findIndex(e=>e.id===id);
   const session={version:2,...freshSession()};session.progress.index=index;session.progress.results=Array(index).fill(true);
   await open({[sessionKey(definition)]:session});await openCard(definition.id);
-  await click('[aria-label="Open Cyrillic guide"]');
+  await openGuide();
   for(const full of [false,true]){
    if(full)await click('.native-guide-tabs button','See full alphabet');
    await assertLetterExamples();
@@ -776,7 +779,7 @@ try{
  for(const definition of nativeLessons){
   const viewport=definition.id==='cafe'?{width:320,height:568}:{width:430,height:932};
   await call('Emulation.setDeviceMetricsOverride',{...viewport,deviceScaleFactor:1,mobile:true});
-  await open({[SUBSCRIPTION_KEY]:{version:1,plan:'yearly',since:'2026-10-17'}});await openCard(definition.id);await click('[aria-label="Open Cyrillic guide"]');
+  await open({[SUBSCRIPTION_KEY]:{version:1,plan:'yearly',since:'2026-10-17'}});await openCard(definition.id);await openGuide();
   await assertLetterExamples();await click('.native-guide-tabs button','See full alphabet');
   const cards=await assertLetterExamples();assert.equal(cards.length,33);await capture(`guide-dual-audio-${viewport.width}`);
   assert.equal(await evaluate(()=>document.querySelectorAll('.native-letter-sound').length),31,'All speaking letters have their own control, excluding Ъ and Ь');
@@ -849,10 +852,10 @@ try{
    await click('.native-tour-next','Got it');
    assert.equal(await evaluate(()=>document.querySelectorAll('.vocab-card.revealed').length),0,'Tour never changes vocabulary progress');
   }
-  await click('[aria-label="Open Cyrillic guide"]');await click('[aria-label="Close Cyrillic guide"]');
+  await openGuide();await click('[aria-label="Close Cyrillic guide"]');
   if(russianAudio)await click('.vocab-card .word-audio');
   for(let i=1;i<=3;i++)await click(`.vocab-card:nth-child(${i}) .vocab-reveal`);
-  await click('.lesson-bottom .button','Check answer');await click('.lesson-bottom .button','Continue');
+  await click('.lesson-bottom .button','Continue');
   if(makeMistake){await click('.choice','1tea');await click('.lesson-bottom .button','Check answer');await click('.lesson-bottom .button','Try again');}
   await click('.choice','2coffee');await click('.lesson-bottom .button','Check answer');await click('.lesson-bottom .button','Continue');
   await click('.choice','2please');await click('.lesson-bottom .button','Check answer');await click('.lesson-bottom .button','Continue');
@@ -917,7 +920,7 @@ try{
  await click('.first-actions .button','Continue');await click('.first-actions .button','Continue');
  await click('.first-actions .button','Start lesson');assert.deepEqual(await codes(),[1,6],'First unanswered onboarding question enters THINKING');
  await finishWelcomeLesson();assert.equal((await codes()).filter(code=>code===3).length,1,'Accepted final Continue sends CELEBRATE exactly once');
- assert.ok(await evaluate(()=>document.querySelector('.xp-breakdown').textContent.includes('practice score')));
+ assert.ok(await evaluate(()=>document.querySelector('.lesson-done-tile.is-xp').textContent.includes('practice score')));
  await openOffers();await evaluate(()=>document.querySelector('.first-offer-free .button').click());await until(()=>!document.querySelector('.native-first-run'));
  assert.deepEqual(await Promise.all(preservedKeys.map(stored)),preserved,'Replay preserves all lessons, statistics and Plus');
  await click('#native-settings-open');
@@ -971,9 +974,9 @@ try{
  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
  assert.ok(await evaluate(()=>{const b=document.activeElement,s=getComputedStyle(b);return b.matches('button:focus-visible')&&s.outlineStyle==='solid'&&s.outlineColor==='rgb(36, 102, 83)';}),'Keyboard Tab has a visible brand-green focus ring');
  await click('[aria-label="Back to home"]');await startCafe();
- await evaluate(()=>document.querySelector('.native-alphabet-trigger').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'})));
- await click('.native-alphabet-trigger');await click('[aria-label="Close Cyrillic guide"]');
- assert.ok(await evaluate(()=>{const b=document.querySelector('.native-alphabet-trigger');return document.activeElement===b&&getComputedStyle(b).outlineStyle==='none';}),'Closing АБВ after touch retains focus without a lingering ring');
+ await evaluate(()=>document.querySelector('.lesson-aids-trigger').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'})));
+ await click('.lesson-aids-trigger');await click('.native-settings-alphabet');await click('[aria-label="Close Cyrillic guide"]');
+ assert.ok(await evaluate(()=>{const b=document.querySelector('.lesson-aids-trigger');return document.activeElement===b&&getComputedStyle(b).outlineStyle==='none';}),'Closing АБВ after touch retains focus without a lingering ring');
  console.log('PASS: pointer-restored Settings/АБВ focus has no ring; real keyboard Tab retains a visible green indicator.');
  // Home chip is discoverable beside the virtual robot and shares the existing BLE controller.
  await open();assert.ok(await evaluate(()=>!document.querySelector('#native-companion-chip')),'Home opens with the greeting; the connect prompt comes as a second beat');await untilPrompt();
@@ -991,7 +994,7 @@ try{
  await until(()=>window.__bleFrames.some(p=>p[0]===1&&p[6]===10));await physicalBackHome();await startCafe();
  await until(()=>window.__cards.length>0);assert.equal(await evaluate(()=>window.__cards.at(-1).primary),'Tap a word');
  await click('.vocab-reveal');assert.equal(await evaluate(()=>window.__cards.at(-1).primary),'Привет!');assert.equal(await evaluate(()=>window.__cards.at(-1).secondary),'Hi!');
- await evaluate(()=>document.querySelectorAll('.vocab-reveal').forEach(el=>el.click()));await click('.lesson-bottom .button','Check answer');await click('.lesson-bottom .button','Continue');
+ await evaluate(()=>document.querySelectorAll('.vocab-reveal').forEach(el=>el.click()));await click('.lesson-bottom .button','Continue');
  // The new Repeat step (here its quiet listening choice): the robot never shows the word before it is graded.
  await until(()=>window.__cards.at(-1)?.primary==='Your turn');
  await click('.choice','1Привет!');await click('.lesson-bottom .button','Check answer');
@@ -1136,7 +1139,7 @@ try{
   await pick('Давай гулять!');await pick('Let’s go for a walk!');await until(()=>window.__cards.at(-1)?.secondary==='3 of 4');
   await pick('До завтра!');await pick('See you tomorrow!');
   await until(()=>window.__cards.at(-1)?.primary==='All pairs matched');await until(()=>window.__bleCommands.at(-1)===1);
-  assert.ok(await evaluate(()=>document.querySelector('.feedback.correct')&&document.querySelectorAll('.match-item.matched').length===8),'The last pair submits the exercise');
+  assert.ok(await evaluate(()=>document.querySelector('.lesson-tray.is-correct')&&document.querySelectorAll('.match-item.matched').length===8),'The last pair submits the exercise');
   for(const card of await evaluate(n=>window.__cards.slice(n),matchStart))for(const [ru,en] of plans.exercises.find(e=>e.kind==='match').pairs)assert.ok(!(card.primary.includes(ru)&&card.secondary.includes(en)),`OLED leaked a pair: ${JSON.stringify(card)}`);
   await click('.lesson-bottom .button','Continue');assert.equal((await stored(sessionKey(plans))).progress.results.at(-1),false,'A slipped match is not a first try');
   await click('[aria-label="Return to app home"]');
@@ -1144,7 +1147,7 @@ try{
   learningCards=false;russianAudio=false;await open({[sessionKey(town)]:at(town,'listen')});await openCard('around-town');
   await until(()=>!!document.querySelector('.listen-fallback'));
   assert.ok(await evaluate(()=>document.querySelector('.listen-fallback').textContent.includes('Audio isn’t available')&&document.querySelector('.listen-fallback').textContent.includes('na-LE-va')&&!document.querySelector('.listen-play')));
-  await click('.choice','2Налево.');await click('.lesson-bottom .button','Check answer');await until(()=>!!document.querySelector('.feedback.correct'));
+  await click('.choice','2Налево.');await click('.lesson-bottom .button','Check answer');await until(()=>!!document.querySelector('.lesson-tray.is-correct'));
   await assertNativeLayout();
   console.log('PASS: listen-and-choose plays at normal/slow rate, falls back without a voice or on request, and keeps the word off the OLED until graded; match pairs grade per pair, show progress-only cards, cost no heart for a slip and auto-submit.');
  }
@@ -1154,7 +1157,7 @@ try{
   // With Plus, so lessons 4–8 open (access itself is checked separately).
   learningCards=false;russianAudio=true;await open({[SUBSCRIPTION_KEY]:{version:1,plan:'yearly',since:'2026-10-17'}});
   const answer=async e=>{
-   if(e.kind==='vocabulary'){await evaluate(()=>document.querySelectorAll('.vocab-reveal').forEach(b=>b.click()));}
+   if(e.kind==='vocabulary'){await evaluate(()=>document.querySelectorAll('.vocab-reveal').forEach(b=>b.click()));await assertNativeLayout();await click('.lesson-bottom .button','Continue');return;}
    else if(e.kind==='choice'||e.kind==='listen'){await evaluate(text=>{[...document.querySelectorAll('.choice')].find(b=>b.querySelector('.native-choice-copy > span').textContent===text).click();},e.answer);}
    else if(e.kind==='sentence'){for(const word of e.answer.split(' '))await evaluate(word=>{[...document.querySelectorAll('.word-bank button')].find(b=>!b.disabled&&b.textContent===word).click();},word);}
    else if(e.kind==='typed'){for(const letter of Array.from(e.answer.toLowerCase()))await evaluate(letter=>{[...document.querySelectorAll('.letter-bank button')].find(b=>b.firstChild?.textContent===letter).click();},letter);}
@@ -1165,21 +1168,21 @@ try{
    else if(e.kind==='match'){const tap=text=>evaluate(text=>{[...document.querySelectorAll('.match-item')].find(b=>!b.disabled&&(b.querySelector('span')?.textContent??b.textContent)===text).click();},text);for(const [ru,en] of e.pairs){await tap(ru);await pause(40);await tap(en);await pause(40);}}
    await pause(60);await assertNativeLayout();
    if(e.kind!=='match')await click('.lesson-bottom .button','Check answer');
-   await until(()=>!!document.querySelector('.feedback.correct'));
+   await until(()=>!!document.querySelector('.lesson-tray.is-correct'));
    await click('.lesson-bottom .button','Continue');
   };
   for(const lesson of nativeLessons.slice(2)){
    await openCard(lesson.id);
    for(const [index,e] of lesson.exercises.entries()){
-    await until(n=>document.querySelector('.lesson-step-count')?.textContent.startsWith(`STEP ${n}`),index+1);
+    await until(n=>document.querySelector('.lesson-bar')?.getAttribute('aria-valuenow')===String(n),index);
     if(process.env.PRIVET_PLAY_DEBUG)console.log(`PLAY ${lesson.id} ${index+1} ${e.kind} ${e.id}`);await answer(e);
    }
    await until(()=>!!document.querySelector('.completion'));
-   assert.equal(await evaluate(()=>document.querySelector('.score strong').textContent.replace(/\s/g,'')),`${lesson.exercises.length}/${lesson.exercises.length}`,`${lesson.id}: every step correct on the first try`);
+   assert.ok(await evaluate(n=>document.querySelector('.lesson-done-tile.is-accuracy').textContent.includes(`${n} of ${n} first try`),lesson.exercises.length),`${lesson.id}: every step correct on the first try`);
    await assertNativeLayout();
    // The move is animated only without Reduce Motion (an earlier check leaves it on).
    if(lesson===nativeLessons[2])await call('Emulation.setEmulatedMedia',{features:[LIGHT,{name:'prefers-reduced-motion',value:'no-preference'}]});
-   await click('[aria-label="Return to app home"]');
+   await click('.lesson-topbar.is-done .lesson-close');
    if(lesson===nativeLessons[3]){
     // With Reduce Motion the new order shows at once, without movement.
     const order=await evaluate(()=>[...document.querySelectorAll('.native-lesson-list [data-flip]')].map(el=>el.dataset.flip));
@@ -1219,12 +1222,13 @@ try{
   await capture('locked-home');await scrollToCentre('.home-plus');await assertNativeLayout();
   await click('.home-plus');await until(()=>!!document.querySelector('#native-plus-title'));
   await click('[aria-label="Back"]');await until(()=>!!document.querySelector('.native-home-scroll'));
-  // The end of lesson 3 offers lesson 4 through Plus; Back returns to the results.
+  // At the end of lesson 3, Continue leads to the locked lesson 4: the paywall; Back returns to the results.
   const steps=nativeLessons[2].exercises.length,done=freshSession();done.progress={...done.progress,index:steps,complete:true,results:Array(steps).fill(true)};
   await open({[sessionKey(nativeLessons[2])]:done});await openCard(nativeLessons[2].id);
-  await click('.native-next-lesson',`Unlock Lesson ${Number(nativeLessons[3].number)} with Plus`);await until(()=>!!document.querySelector('#native-plus-title'));
+  assert.equal(await evaluate(()=>document.querySelectorAll('.completion .lesson-done-actions .button').length),1,'One continue on the results');
+  await click('.native-next-lesson','Continue');await until(()=>!!document.querySelector('#native-plus-title'));
   await click('[aria-label="Back"]');await until(()=>!!document.querySelector('.completion .native-next-lesson'));
-  await click('[aria-label="Return to app home"]');
+  await click('.lesson-topbar.is-done .lesson-close');
   // A finished chapter folds into one line that opens on tap; the next (locked) lesson leads, inviting Plus.
   const passedSave=n=>({preferences:{stress:false,pronunciation:true},bestFirstTry:n,completion:{results:Array(n).fill(true),date:'2026-10-16',hearts:3,bestCombo:n}});
   await open({[savedKey(nativeLessons[0])]:passedSave(5),[savedKey(nativeLessons[1])]:passedSave(5),[savedKey(nativeLessons[2])]:passedSave(8)});
@@ -1258,17 +1262,17 @@ try{
   await capture('unlocked');
   await until(()=>!document.querySelector('.home-lessons')?.dataset.unlock);await assertNativeLayout();
   await call('Emulation.setEmulatedMedia',{features:[LIGHT,{name:'prefers-reduced-motion',value:'reduce'}]});
-  await openCard(nativeLessons[3].id);await until(title=>document.querySelector('.app-navigation strong')?.textContent===title,nativeLessons[3].title);
+  await openCard(nativeLessons[3].id);await until(title=>document.querySelector('.lesson-bar')?.getAttribute('aria-label')===`${title}: lesson progress`,nativeLessons[3].title);
   await click('[aria-label="Return to app home"]');
   // Buying from the lesson 3 results also returns home with lesson 4 glowing; with Reduce Motion it is unlocked at once.
   await open({[sessionKey(nativeLessons[2])]:done});await openCard(nativeLessons[2].id);
-  await click('.native-next-lesson',`Unlock Lesson ${Number(nativeLessons[3].number)} with Plus`);await until(()=>!!document.querySelector('#native-plus-title'));
+  await click('.native-next-lesson','Continue');await until(()=>!!document.querySelector('#native-plus-title'));
   await click('.plus-buy',`Continue · ${PLUS_YEARLY_PRICE}/year`);
   await until(()=>!!document.querySelector('.home-lessons'));
   assert.equal(await evaluate(()=>document.querySelector('.home-lessons').dataset.unlock),'done');
   assert.equal(await evaluate(()=>document.querySelectorAll('.home-row.is-locked,.home-chapter.is-locked,.home-plus').length),0);
   assert.ok(await evaluate(id=>!!document.querySelector(`#native-card-${id}`).closest('.is-ready'),nativeLessons[3].id));
-  console.log('PASS: without Plus chapters 2–3 are locked rows behind one unlock button; locked taps and the lesson 3 results open the paywall, Back returns; buying returns home, the locks open in turn and the tapped lesson glows; a finished chapter folds and opens on tap; out of hearts offers Try again first.');
+  console.log('PASS: without Plus chapters 2–3 are locked rows behind one unlock button; locked taps and Continue on the lesson 3 results open the paywall, Back returns; buying returns home, the locks open in turn and the tapped lesson glows; a finished chapter folds and opens on tap; out of hearts offers Try again first.');
  }
  // One big card at a time: tapping a row grows it into the big card and the previous big card becomes a row.
  {
@@ -1316,16 +1320,16 @@ try{
   await until(()=>window.__cards.at(-1)?.primary==='1 to review');assert.deepEqual(await evaluate(()=>[window.__cards.at(-1).secondary,window.__cards.at(-1).mode,window.__bleCommands.at(-1)]),['Practice on phone',1,4]);
   const statsBefore=await stored(NATIVE_STATS_KEY);
   await click('#native-review-open');await until(()=>document.querySelector('.native-app')?.dataset.view==='review'&&document.activeElement?.tagName==='H3');
-  assert.ok(await evaluate(()=>document.querySelector('.lesson-step-count').textContent.includes('REVIEW')&&document.querySelector('.lesson-vitals').textContent.includes('∞')),'Review shows its own step label and no heart cost');
+  assert.ok(await evaluate(()=>document.querySelector('.lesson-hearts').getAttribute('aria-label')==='Unlimited hearts'),'Review costs no hearts');
   await until(()=>window.__cards.at(-1)?.primary==='кофе');assert.equal(await evaluate(()=>window.__cards.at(-1).secondary),'Choose on phone');
   const choose=text=>evaluate(text=>{const b=[...document.querySelectorAll('.choice')].find(b=>b.querySelector('.native-choice-copy > span').textContent===text);b.click();return true;},text);
   const wrong=await evaluate(()=>[...document.querySelectorAll('.choice .native-choice-copy > span')].map(s=>s.textContent).find(t=>t!=='coffee'));
   await choose(wrong);await click('.lesson-bottom .button','Check answer');await until(()=>window.__bleCommands.at(-1)===2);
-  assert.ok(await evaluate(()=>document.querySelector('.lesson-vitals').textContent.includes('∞')),'A wrong answer costs nothing');
+  assert.ok(await evaluate(()=>document.querySelector('.lesson-hearts').getAttribute('aria-label')==='Unlimited hearts'),'A wrong answer costs nothing');
   await click('.lesson-bottom .button','Try again');await choose('coffee');await click('.lesson-bottom .button','Check answer');
   await until(()=>window.__cards.at(-1)?.mode===5);assert.deepEqual(await evaluate(()=>[window.__cards.at(-1).primary,window.__cards.at(-1).secondary]),['кофе','coffee']);
   await click('.lesson-bottom .button','Continue');await until(()=>window.__bleCommands.at(-1)===3);
-  assert.ok(await evaluate(()=>document.querySelector('.completion h3').textContent.includes('Review done')&&![...document.querySelectorAll('.completion button')].some(b=>b.textContent.includes('Replay'))),'Review completion has no replay');
+  assert.ok(await evaluate(()=>document.querySelector('.completion h3').textContent.includes('Review complete!')&&![...document.querySelectorAll('.completion button')].some(b=>b.textContent.includes('Replay'))),'Review completion has no replay');
   const after=await stored(REVIEW_KEY);
   assert.deepEqual(after.items['cafe/w/coffee'],{box:0,due:tomorrow,lapses:1,reviews:1});assert.deepEqual(after.log,[{key:'cafe/w/coffee',day:today,correct:false,format:'meaning'}]);
   const statsAfter=await stored(NATIVE_STATS_KEY);

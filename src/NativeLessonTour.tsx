@@ -4,7 +4,7 @@ import './nativeLessonTour.css';
 
 // A visual coach only: never submits an answer, starts speech or sends BLE events.
 export function NativeLessonTour({root,audio,onClose}:{root:RefObject<HTMLDivElement|null>;audio:boolean;onClose:()=>void}){
- const steps=[{target:'.vocab-reveal',title:'Meet a word',copy:'Tap a word to reveal its meaning.'},...(audio?[{target:'.word-audio',title:'Hear it in Russian',copy:'Tap the speaker for optional pronunciation.'}]:[]),{target:'.native-alphabet-trigger',title:'A little letter help',copy:'АБВ opens the Cyrillic guide. It’s here whenever you need it.'}];
+ const steps=[{target:'.vocab-reveal',title:'Meet a word',copy:'Tap a word to reveal its meaning.'},...(audio?[{target:'.word-audio',title:'Hear it in Russian',copy:'Tap the speaker for optional pronunciation.'}]:[]),{target:'.lesson-aids-trigger',title:'A little letter help',copy:'Аа opens the Cyrillic guide and lesson settings, whenever you need them.'}];
  const [step,setStep]=useState(0),[box,setBox]=useState({left:0,top:0,width:0,height:0}),[viewport,setViewport]=useState({width:0,height:0,top:0,left:0}),[cardHeight,setCardHeight]=useState(0);
  const card=useRef<HTMLElement>(null);
  const dialog=useRef<HTMLDialogElement>(null),next=useRef<HTMLButtonElement>(null);

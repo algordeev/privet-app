@@ -1,8 +1,8 @@
 import {useEffect,useRef,useState,type Dispatch,type SetStateAction} from 'react';
 import type {Preferences} from './session';
 
-export function NativeLessonSettings({open,preferences,setPreferences,onDismiss,onRestart}:{
- open:boolean;preferences:Preferences;setPreferences:Dispatch<SetStateAction<Preferences>>;onDismiss:()=>void;onRestart:()=>void;
+export function NativeLessonSettings({open,preferences,setPreferences,onDismiss,onRestart,onAlphabet}:{
+ open:boolean;preferences:Preferences;setPreferences:Dispatch<SetStateAction<Preferences>>;onDismiss:()=>void;onRestart:()=>void;onAlphabet?:()=>void;
 }){
  const panel=useRef<HTMLDivElement>(null);
  const [present,setPresent]=useState(open);
@@ -29,11 +29,12 @@ export function NativeLessonSettings({open,preferences,setPreferences,onDismiss,
   return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};
  },[open,present,onDismiss]);
  if(!present)return null;
- return <div ref={panel} className="native-lesson-settings" id="lesson-display-settings" role="dialog" aria-label="Learning aids" data-open={open} aria-hidden={!open||undefined} inert={!open} onAnimationEnd={event=>{if(event.target===event.currentTarget&&event.animationName==='native-settings-out'&&!currentlyOpen.current)setPresent(false);}} onBlur={event=>{
+ return <div ref={panel} className="native-lesson-settings" id="lesson-display-settings" role="dialog" aria-label="Alphabet and lesson settings" data-open={open} aria-hidden={!open||undefined} inert={!open} onAnimationEnd={event=>{if(event.target===event.currentTarget&&event.animationName==='native-settings-out'&&!currentlyOpen.current)setPresent(false);}} onBlur={event=>{
   const next=event.relatedTarget;
   if(next instanceof Node&&!event.currentTarget.contains(next)&&!(next instanceof Element&&next.closest('[aria-controls="lesson-display-settings"]')))onDismiss();
  }}>
 
+  {onAlphabet&&<button className="native-settings-alphabet" disabled={!open} onClick={onAlphabet} aria-haspopup="dialog" aria-controls="native-alphabet-guide"><span className="native-settings-alphabet-badge" lang="ru" aria-hidden="true">АБВ</span><span><strong>Cyrillic guide</strong><small>Letters and sounds in this lesson.</small></span></button>}
   <div className="native-settings-options">
    <label className="native-settings-row"><span><strong>Stress marks <span className="native-settings-example" lang="ru">а́</span></strong><small>See which syllable to stress.</small></span><input type="checkbox" role="switch" disabled={!open} aria-label="Stress marks" checked={preferences.stress} onChange={event=>setPreferences(p=>({...p,stress:event.target.checked}))}/></label>
    <label className="native-settings-row"><span><strong>Pronunciation help</strong><small>Show English sound guides.</small></span><input type="checkbox" role="switch" disabled={!open} aria-label="Pronunciation help" checked={preferences.pronunciation} onChange={event=>setPreferences(p=>({...p,pronunciation:event.target.checked}))}/></label>

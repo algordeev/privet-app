@@ -516,6 +516,41 @@ html.native-platform[data-theme="dark"]{background-color:#121a2b}
 :where(html.native-platform[data-theme="dark"]) .native-app .native-companion-images i{border-color:#46e0a48c}
 :where(html.native-platform[data-theme="dark"]) .native-app .native-companion-images .is-coral{background-color:#ff6b81}
 :where(html.native-platform[data-theme="dark"]) .native-app .native-companion-images .is-white{background-color:#121a2b}
+/* lessonLoop.css */
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-close{background:transparent;color:#b6c0d6}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-bar{background-color:#2f394b}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-bar > span{background-color:#3fd49a;box-shadow:inset 0 -4px 0 #00000014, inset 0 3px 0 #1c263959}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-hearts{color:#ff6b81}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-hearts svg{color:#ff6b81}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-aids-trigger{background-color:#222b3d;color:#46e0a4}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-aids-trigger.active{background-color:#46e0a41f}
+:where(html.native-platform[data-theme="dark"]) .native-app .native-settings-alphabet{border-bottom-color:#2e394b;background:transparent;color:#f5f7fc}
+:where(html.native-platform[data-theme="dark"]) .native-settings-alphabet-badge{background-color:#222b3d;color:#46e0a4}
+:where(html.native-platform[data-theme="dark"]) .native-settings-alphabet small{color:#b6c0d6}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-tray.is-correct{background-color:#5df08f29}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-tray.is-incorrect{background-color:#ff6b811f}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-tray-sparkles svg{color:#ffd23f}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-tray.is-correct .lesson-tray-copy strong{color:#5df08f}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-tray.is-correct .lesson-tray-copy p,:where(html.native-platform[data-theme="dark"]) .native-app .lesson-tray.is-correct .speak-heard-line{color:#5df08f}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-tray.is-incorrect .lesson-tray-copy strong{color:#ff6b81}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-tray.is-incorrect .lesson-tray-copy p,:where(html.native-platform[data-theme="dark"]) .native-app .lesson-tray.is-incorrect .speak-heard-line{color:#ff6b81}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-tray-heart{background-color:#ff6b811a;color:#ff6b81}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-tray-heart svg{color:#ff6b81}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-tray.is-correct .lesson-tray-button{background-color:#5df08f;box-shadow:0 4px 0 #5df08f8c}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-tray.is-incorrect .lesson-tray-button{background-color:#ff6b81;box-shadow:0 4px 0 #ff6b818c}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-reveal-progress{background-color:#2f394b;color:#f5f7fc}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-reveal-progress > span{background-color:#46e0a426}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-done .lesson-done-line{color:#b6c0d6}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-done-line [lang=ru]{color:#46e0a4}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-done-tile > strong{color:#f5f7fc}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-done-tile > strong svg{color:#5df08f}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-done-tile > small{color:#b6c0d6}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-done-tile.is-xp{--c-text:#ffd23f;--c:#ffd23f;--bg:#121a2b}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-done-tile.is-accuracy{--c-text:#f5f7fc;--c:#3fd49a;--bg:#182132}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-done-tile.is-streak{--c-text:#ff9f1c;--c:#ff9f1c;--bg:#161f2f}
+:where(html.native-platform[data-theme="dark"]) .native-app .lesson-done .lesson-done-practice{border-color:#2f394b;background-color:#5df08f1a}
+:where(html.native-platform[data-theme="dark"]) .native-app .choice.selected.answer-incorrect{background-color:#ff6b811a;border-color:#ff6b818c;box-shadow:0 0 0 1px #ff6b818c}
+:where(html.native-platform[data-theme="dark"]) .native-app .choice.selected.answer-incorrect .selection-indicator{background-color:#ff6b81;border-color:#ff6b818c;color:#fff}
 /* Hand-placed colours (EXTRA in the script) */
 :where(html.native-platform[data-theme="dark"]) .native-stat-grid dd strong{color:#46e0a4}
 :where(html.native-platform[data-theme="dark"]) .native-stat-grid > .native-stat-streak dd strong{color:#ff9f1c}
