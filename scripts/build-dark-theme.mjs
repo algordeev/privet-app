@@ -41,6 +41,19 @@ const EXTRA=[
  ['.native-stat-grid > .native-stat-streak dd strong',`color:${SYSTEM.streak}`],
  ['.native-profile-gems > div:first-child strong',`color:${SYSTEM.gem}`],
  ['.native-profile-gems > div:last-child strong',`color:${SYSTEM.freeze}`],
+ // Home's pills and Profile's streak card: light has them in strong colours, dark keeps them quiet.
+ ['.native-streak-badge','border-color:#303b4d;background-color:#1d2638'],
+ ['.native-app .native-gems-pill',`background-color:${SYSTEM.gem}26`],
+ ['.native-stat-grid > .native-stat-streak','background-color:#1f293a'],
+ // The week towards the streak bonus: streak orange, and once it's earned the whole card turns gold, as in light
+ // ("earned" would read as "right" and make it green).
+ ['.native-app .streak-bonus-bar i.is-done',`background-image:none;background-color:${SYSTEM.streak}`],
+ ['.native-app .streak-bonus.is-earned .streak-bonus-bar i',`background-image:none;background-color:${SYSTEM.gem}`],
+ ['.native-app .streak-bonus.is-earned',`border-color:${SYSTEM.gem}8c;background-color:${PALETTE.surface};background-image:radial-gradient(45% 110% at 100% 0%,${SYSTEM.gem}29,transparent);box-shadow:0 8px 20px ${SYSTEM.gem}1f`],
+ ['.native-app .streak-bonus.is-earned .streak-bonus-text strong',`color:${SYSTEM.gem}`],
+ ['.native-app .streak-bonus.is-earned .streak-bonus-text small',`color:${PALETTE.muted}`],
+ ['.native-app .streak-bonus.is-earned .streak-gems',`border-color:${SYSTEM.gem}8c;background-color:${SYSTEM.gem}26;box-shadow:0 2px 8px ${SYSTEM.gem}33;color:${SYSTEM.gem}`],
+ ['.native-app .streak-bonus.is-earned .streak-gems span',`color:${SYSTEM.gem}`],
  // The lesson tour dims the screen like iOS does in the dark: black around the spotlight only, so the
  // highlighted part keeps its full brightness, and a solid tip card (nothing shows through it).
  ['.native-app .native-lesson-tour::backdrop','background-color:transparent'],

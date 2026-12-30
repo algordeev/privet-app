@@ -22,8 +22,9 @@ const CYRILLIC='cyrillic',NONE='none';
 const LOCK_STAGGER=80,LOCK_OFF=900,GLOW=1500;
 type UnlockPhase='locked'|'opening'|'done'|null;
 
-// Each lesson's colours, plus their dark-theme versions (used only in dark mode): a solid bright tile in the
-// lesson's own hue (--t-dark), a soft tint of it for the phrase chips (--t-tint) and its label colour (--d-dark).
+// Each lesson's colours: the pale tile (--t) and label (--d) of the light theme, a solid bright tile in the lesson's
+// own hue (--t-dark: every tile in dark, open and finished lessons in light), a soft tint of it for the phrase
+// chips in both themes (--t-tint), and the dark theme's label colour (--d-dark).
 const tint=(id:string)=>{const art=lessonArt[id];return (art?{'--t':art.tint,'--d':art.ink,'--t-dark':brightTile(art.ink),'--t-tint':tileTint(art.ink),'--d-dark':darkColour(art.ink,'text')}:{}) as CSSProperties;};
 const best=({saved,progress}:LessonController)=>Math.max(saved.bestFirstTry??saved.completion?.results.filter(Boolean).length??0,progress.complete?progress.results.filter(Boolean).length:0);
 const action=(item:LessonController,open:boolean)=>!open?'Unlock with Plus':item.progress.complete?'See your results':item.passed?'Continue practice':lessonStarted(item)?'Continue lesson':'Start lesson';

@@ -85,3 +85,11 @@ html:not([data-theme="dark"]) .native-app .home-top .native-companion-bubble:bef
 :where(html:not([data-theme="dark"])) .native-app :where(.home-page[data-sky="evening"],.home-page[data-sky="night"]) .native-home-footer .native-text-button { color:#ffffff; }
 
 @media (prefers-reduced-motion: reduce) { .home-top > .native-home-header,.home-top > .native-companion-greeting { animation:none; } }
+
+/* Lesson tiles in the light theme, as bright as the dark theme's: solid in each lesson's own colour, with a soft
+   tint of it on the phrase chips. Locked lessons keep their pale, greyed tile until they unlock. */
+:where(html:not([data-theme="dark"])) .native-app :where(.home-row:not(.is-locked)) .home-row-icon,
+:where(html:not([data-theme="dark"])) .native-app .home-lessons[data-unlock="opening"] .home-row.is-locked .home-row-icon { background:var(--t-dark); box-shadow:inset 0 -3px 0 #0000001f; }
+:where(html:not([data-theme="dark"])) .native-app .home-lessons[data-unlock="opening"] .home-row.is-locked .home-row-icon { transition-property:filter,opacity,background-color; }
+:where(html:not([data-theme="dark"])) .native-app .home-cyrillic .home-row-icon { background:#246653; color:#fffdf7; box-shadow:inset 0 -3px 0 #0000001f; }
+:where(html:not([data-theme="dark"])) .native-app .home-phrases li { background:var(--t-tint); }
