@@ -1,12 +1,12 @@
-/* Streak screen: warm terracotta like the home badge, with the app's cream cards. */
-.native-app .native-streak-scroll { --streak:#c4673f; --streak-ink:#7a3f26; --streak-soft:#fbe6da; --streak-line:#f0cdb9; --freeze:#3f7fa6; --freeze-soft:#e3f0f7; }
+/* Streak screen: warm orange like the home badge, with the app's cream cards. */
+.native-app .native-streak-scroll { --streak:#c4673f; --streak-ink:#9c4504; --streak-soft:#fbe6da; --streak-line:#f0cdb9; --freeze:#3f7fa6; --freeze-soft:#e3f0f7; }
 
 /* Today: the companion, the count and one line on what today needs. */
 .native-app .streak-hero { display:grid; justify-items:center; gap:4px; margin:20px 0 24px; padding:16px 20px 20px; border-radius:24px; background:radial-gradient(120% 90% at 50% 0%,#fff6ef 0%,#fde6d8 68%,#f9d6c2 100%); box-shadow:inset 0 0 0 1px var(--streak-line),0 10px 26px #c4673f1c; text-align:center; }
 .native-app .streak-robot { width:115px; height:109px; }
 .native-app .streak-robot .robot-scene { transform:scale(.43); transform-origin:top left; }
 .native-app .streak-count { display:flex; align-items:baseline; gap:6px; color:var(--streak-ink); }
-.native-app .streak-count svg { align-self:center; width:26px; height:30px; color:var(--streak); }
+.native-app .streak-count svg { align-self:center; width:26px; height:30px; color:#ee7f12; }
 .native-app .streak-count strong { font-size:44px; font-weight:650; line-height:1.05; letter-spacing:-1.4px; font-variant-numeric:tabular-nums; }
 .native-app .streak-count span { font-size:15px; font-weight:600; }
 .native-app .streak-hero p { max-width:280px; margin:2px 0 0; color:#7d5a48; font-size:14px; line-height:1.45; }
