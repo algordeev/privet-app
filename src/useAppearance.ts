@@ -5,7 +5,8 @@ import {APPEARANCE_KEY,applyTheme,resolveTheme,restoreAppearance,savedAppearance
 
 // iOS's side of the choice (ios/App/App/PrivetAppearancePlugin.swift): the status bar, keyboard and
 // system sheets follow the app's Light or Dark even when the iPhone is set the other way.
-const appearancePlugin=registerPlugin<{set(options:{appearance:Appearance}):Promise<void>}>('PrivetAppearance');
+// setStatusBar: white clock and battery over home's night sky (src/HomeSky.tsx).
+export const appearancePlugin=registerPlugin<{set(options:{appearance:Appearance}):Promise<void>;setStatusBar(options:{style:'light'|'default'}):Promise<void>}>('PrivetAppearance');
 
 // The app-wide appearance: the saved choice, the iPhone's own setting, and the theme on the page root.
 export function useAppearance(){

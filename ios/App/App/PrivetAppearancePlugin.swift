@@ -9,7 +9,8 @@ public class PrivetAppearancePlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "PrivetAppearancePlugin"
     public let jsName = "PrivetAppearance"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setStatusBar", returnType: CAPPluginReturnPromise)
     ]
 
     @objc func set(_ call: CAPPluginCall) {
@@ -21,6 +22,16 @@ public class PrivetAppearancePlugin: CAPPlugin, CAPBridgedPlugin {
         }
         DispatchQueue.main.async {
             self.bridge?.viewController?.view.window?.overrideUserInterfaceStyle = style
+            call.resolve()
+        }
+    }
+
+    // Home's night sky is dark even in the light theme, so the clock and battery turn white over it.
+    // "default" hands them back to the theme.
+    @objc func setStatusBar(_ call: CAPPluginCall) {
+        let style: UIStatusBarStyle = call.getString("style") == "light" ? .lightContent : .default
+        DispatchQueue.main.async {
+            self.bridge?.statusBarStyle = style
             call.resolve()
         }
     }
