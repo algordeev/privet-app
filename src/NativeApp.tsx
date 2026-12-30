@@ -32,6 +32,7 @@ import {AppearanceSettingsCard} from './AppearanceSettingsCard';
 import {useAppearance,type AppearanceController} from './useAppearance';
 import {lessonOpen} from './access';
 import {HomeLessons} from './HomeLessons';
+import {HomeSky,PAST_SKY,useHomeSky} from './HomeSky';
 import {homeMemory,newlyPassedSince} from './homeMemory';
 import {PlusScreen} from './PlusScreen';
 import {GemsScreen} from './GemsScreen';
@@ -63,6 +64,8 @@ const seenHomeStats={streak:-1,gems:-1};
 export function NativeHome({unlocked,controller,controllers,companion,activity,plus,onStart,onUnlock,onProfile,onGems,onStreak,physical,onPhysical,onboarding,onQuickStart,onSettings,review,onReview,note}:{unlocked?:{focus:string|null}|null;note?:string;onUnlock?:()=>void;review?:ReviewController;onReview?:()=>void;onSettings?:()=>void;physical:PhysicalCompanionController;onPhysical:()=>void;onboarding:CyrillicController;onQuickStart:()=>void;controller:LessonController;controllers:LessonController[];companion:NativeCompanionController;activity:NativeStatsController;plus:boolean;onStart:(id:string)=>void;onProfile:()=>void;onGems:()=>void;onStreak:()=>void}) {
  const midLesson=lessonStarted(controller)&&!controller.progress.complete;
  const now=new Date(),today=localDay(now);
+ const [pastSky,setPastSky]=useState(false);
+ const sky=useHomeSky(pastSky);
  const ble=useBleState(physical),robotConnected=ble.phase==='connected'&&ble.ready;
  // The lesson home is showing, when finished today, and the chapter it completed (if it did). On later
  // days the robot goes back to its everyday lines.
@@ -117,15 +120,20 @@ export function NativeHome({unlocked,controller,controllers,companion,activity,p
   return stop;
  },[]);
  useEffect(()=>{homeMemory.passed=new Set(passedIds);},[passedIds.join('|')]);
- return <div className="native-home-scroll" ref={scroller} onScroll={event=>{homeMemory.scroll=event.currentTarget.scrollTop;}}>
+ return <><div className="home-sky-behind" data-sky={sky} aria-hidden="true"/><div className="home-sky-strip" data-sky={sky} data-past={pastSky} aria-hidden="true"/><div className="native-home-scroll" ref={scroller} onScroll={event=>{homeMemory.scroll=event.currentTarget.scrollTop;setPastSky(event.currentTarget.scrollTop>=PAST_SKY);}}>
+  <div className="home-page" data-sky={sky}>
+  <div className="home-top">
+  <HomeSky period={sky}/>
   <header className="native-home-header"><div className="wordmark"><span className="brand-icon" aria-hidden="true"><i/><i/></span>{PRODUCT.name}<span className="brand-dot">.</span></div><div className="native-home-tools"><button id="native-streak-open" className={`native-streak-badge${bumped.streak?' is-bumped':''}`} onClick={onStreak} aria-label={`${activity.summary.current}-day learning streak; open streak`}><StreakIcon/><span>{activity.summary.current}</span><span className="native-streak-unit">{activity.summary.current===1?'day':'days'}</span></button><button id="native-gems-open" className={`native-gems-pill${bumped.gems?' is-bumped':''}`} onClick={onGems} aria-label={`${activity.summary.gems} gems; open gems`}><span aria-hidden="true">◆</span> {activity.summary.gems}</button><button id="native-profile-open" className={`native-profile-open ${plus?'is-plus':''}`} onClick={onProfile} aria-label="Open your profile and statistics" aria-describedby={plus?'native-profile-plus-status':undefined}><ProfileIcon/>{plus&&<span className="native-profile-plus-tag" aria-hidden="true">PLUS</span>}</button>{plus&&<span id="native-profile-plus-status" className="native-sr-only">Plus active</span>}</div></header>
   {/* No visible headline; VoiceOver and focus still get the page's main heading. */}
   <h1 id="native-home-title" className="native-sr-only" tabIndex={-1}>Home</h1>
   <section className="native-companion-greeting" aria-label="Your virtual companion"><div className="native-greeting-row"><NativeRobot companion={companion} size="greeting"/><PhysicalCompanionChip controller={physical} onOpen={onPhysical} greeting={greeting.text} prompt={prompting}/></div></section>
+  </div>
   {review&&onReview&&<ReviewBar review={review} onStart={onReview}/>}
   <HomeLessons controllers={controllers} plus={plus} onStart={onStart} onUnlock={onUnlock} onboarding={onboarding} onQuickStart={onQuickStart} unlocked={unlocked}/>
   <div className="native-home-footer"><p>{`Your progress stays on this ${DEVICE}.`}</p>{onSettings&&<button className="native-text-button" id="native-settings-open" onClick={onSettings}>Settings</button>}</div>
- </div>;
+  </div>
+ </div></>;
 }
 
 export function NativeApp() {

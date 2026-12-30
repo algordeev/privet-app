@@ -1,0 +1,87 @@
+/* Home's sky (approved 2026-12-30): the robot stands by a river, and the sky follows the time of day
+   (src/skyPeriod.ts; drawn by src/HomeSky.tsx). The riverbank's colour carries on as home's background. Both themes' colours are written here by hand, so this
+   file is not one of the dark theme generator's sources. */
+
+/* Light: pale skies, so the logo keeps its dark letters. Night is the exception (see the logo below). */
+[data-sky="morning"] { --sky-top:#c3dcec; --sky-low:#fde0c6; --sky-far:#e3cbc0; --sky-city:#9a9cb0; --sky-window:#fff0d8; --sky-water:#dfc9bd; --sky-deep:#9dbbc4; --sky-disc:#fff6df; --sky-gold:#d99a3c; --sky-bank:#d3e4c0; --sky-edge:#e6f0d8; --sky-stars:0; }
+[data-sky="day"] { --sky-top:#a9d6ec; --sky-low:#e4f3f0; --sky-far:#bcd8da; --sky-city:#7fa3ae; --sky-window:#e8f6f5; --sky-water:#a5d0d6; --sky-deep:#5fa0b2; --sky-disc:#fff6d6; --sky-gold:#dba63c; --sky-bank:#c4e3b6; --sky-edge:#dcf0d0; --sky-stars:0; }
+[data-sky="evening"] { --sky-top:#f3c3b4; --sky-low:#fbb374; --sky-far:#d98c78; --sky-city:#7d5874; --sky-window:#ffe0a0; --sky-water:#d98672; --sky-deep:#75587c; --sky-disc:#fff0c4; --sky-gold:#f6c35c; --sky-bank:#6d4a7c; --sky-edge:#91699f; --sky-stars:0; }
+[data-sky="night"] { --sky-top:#22315f; --sky-low:#4d6299; --sky-far:#3a4c80; --sky-city:#26345f; --sky-window:#ffd98c; --sky-water:#3c4f85; --sky-deep:#22315c; --sky-disc:#f6f2dd; --sky-gold:#d3a751; --sky-bank:#2b3b78; --sky-edge:#4c5fa6; --sky-stars:0.8; }
+
+/* Dark: deeper versions that don't glare. */
+html[data-theme="dark"] [data-sky="morning"] { --sky-top:#253a63; --sky-low:#a8717a; --sky-far:#6b5672; --sky-city:#33385c; --sky-window:#f3c890; --sky-water:#7d5a72; --sky-deep:#263a5c; --sky-disc:#ffdcb4; --sky-gold:#cf9544; --sky-bank:#24325c; --sky-edge:#3d4d7c; --sky-stars:0; }
+html[data-theme="dark"] [data-sky="day"] { --sky-top:#17456b; --sky-low:#4f91a3; --sky-far:#356e84; --sky-city:#1f4a62; --sky-window:#9fd0d6; --sky-water:#357388; --sky-deep:#173f5a; --sky-disc:#f4e6b8; --sky-gold:#cfa044; --sky-bank:#143c50; --sky-edge:#2b5a70; --sky-stars:0; }
+html[data-theme="dark"] [data-sky="evening"] { --sky-top:#25265a; --sky-low:#c0625a; --sky-far:#7c4560; --sky-city:#321f45; --sky-window:#ffcf7d; --sky-water:#83435c; --sky-deep:#231f48; --sky-disc:#ffd79a; --sky-gold:#e0a548; --sky-bank:#2d2358; --sky-edge:#493b7c; --sky-stars:0.25; }
+html[data-theme="dark"] [data-sky="night"] { --sky-top:#070d20; --sky-low:#1c2b57; --sky-far:#152145; --sky-city:#0b1430; --sky-window:#ffd27c; --sky-water:#15224a; --sky-deep:#0a1229; --sky-disc:#ebe7d0; --sky-gold:#b98d42; --sky-bank:#131d42; --sky-edge:#27356a; --sky-stars:0.85; }
+
+/* Home fills the whole screen, behind the status bar, the home indicator and, in landscape, the sides. */
+.native-app .native-home-scroll {
+  --safe-top:env(safe-area-inset-top,0px); --safe-right:env(safe-area-inset-right,0px); --safe-bottom:env(safe-area-inset-bottom,0px); --safe-left:env(safe-area-inset-left,0px);
+  position:relative; padding:0;
+  margin:calc(-1*var(--safe-top)) calc(-1*var(--safe-right)) calc(-1*var(--safe-bottom)) calc(-1*var(--safe-left));
+}
+/* isolation: the sky's negative z-index puts it behind all of home (the next card overlaps it), yet above this colour. */
+.home-page {
+  isolation:isolate; box-sizing:border-box; min-height:100%; background:var(--sky-bank);
+  padding:calc(24px + var(--safe-top)) calc(22px + var(--safe-right)) calc(26px + var(--safe-bottom)) calc(22px + var(--safe-left));
+}
+/* What shows when home is pulled past its ends: sky above, more riverbank below. Plain colour only, as it stays
+   still; the stars above are .home-sky-above, which moves with the page. */
+.home-sky-behind { position:absolute; inset:0; background:linear-gradient(var(--sky-top) 50%,var(--sky-bank) 50%); pointer-events:none; }
+
+.home-top { position:relative; padding-bottom:20px; }
+.home-page > .home-top { animation:none; }
+.home-top > .native-home-header,.home-top > .native-companion-greeting { animation:app-rise-in 340ms var(--ease) backwards; }
+.home-top > .native-companion-greeting { animation-delay:50ms; }
+.native-app .home-top .native-companion-greeting { margin:88px 0 0; }
+/* The robot stands on the riverbank. Its message always ends 20px above its feet, clear of the ground, and
+   grows upwards; the arrow stays at the robot's face, 49px above its feet. */
+.home-top .native-greeting-row { align-items:flex-end; }
+.home-top .native-companion-bubble { margin-bottom:20px; }
+.home-top .native-companion-bubble:before { top:auto; bottom:23px; }
+
+/* From above the header to 23px under the next card's top edge. */
+.home-sky { position:absolute; z-index:-1; inset:calc(-24px - var(--safe-top)) calc(-22px - var(--safe-right)) -23px calc(-22px - var(--safe-left)); pointer-events:none; background:linear-gradient(var(--sky-top) 50%,var(--sky-bank) 50%); }
+.home-sky > svg { position:absolute; left:0; bottom:0; width:100%; height:292px; display:block; }
+/* The same sky, higher up, with its stars: it moves with the picture when home is pulled down. It must be a
+   layer of its own (will-change), because iOS doesn't paint the page's own layer above its top edge. */
+.home-sky-above { position:absolute; left:0; right:0; bottom:292px; height:600px; background:var(--sky-top); will-change:transform; }
+.home-sky-above svg { display:block; width:100%; height:100%; }
+/* Keeps the clock readable while home scrolls underneath it. */
+.home-sky-strip { position:absolute; z-index:2; top:0; left:0; right:0; height:env(safe-area-inset-top,0px); background:var(--sky-top); pointer-events:none; transition:background-color 200ms; }
+.home-sky-strip[data-past="true"] { background:var(--sky-bank); }
+
+/* The speech bubble has no outline on the light skies. */
+html:not([data-theme="dark"]) .native-app .home-top .native-companion-bubble,
+html:not([data-theme="dark"]) .native-app .home-top .native-companion-bubble:before { border-color:transparent; }
+/* Over the night sky the logo is the dark theme's: white letters, mint icon. */
+.native-app .home-page[data-sky="night"] .wordmark { color:#f5f7fc; }
+.home-page[data-sky="night"] .brand-icon,.home-page[data-sky="night"] .brand-icon:after { background:#3fd49a; }
+
+/* Light theme: the text that sits right on the riverbank, not on a card. (Dark's own colours already fit.)
+   :where() keeps these as weak as the rules they replace, so the Plus unlock animation still wins. */
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page) .home-chapter { --c:#23603f; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page) .home-chapter.is-locked { --c:#4b5646; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page) .home-chapter .home-chapter-no { color:#fffdf7; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page) .home-chapter.is-locked .home-chapter-no { background:#77836d; color:#fffdf7; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page) .home-chapter h2 { color:#232b29; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page) .home-chapter-state { color:#5f450a; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page) .home-chapter-state .home-lock { color:#5f450a; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page) .home-chapter-dots i:not(.is-done) { background:#ffffffa6; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page) .native-completed-title { color:#46533f; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page) .native-home-footer > p { color:#46533f; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page) .native-home-footer .native-text-button { color:#2b4f30; }
+/* Evening and night have a dark riverbank: light text. */
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page[data-sky="evening"],.home-page[data-sky="night"]) .home-chapter { --c:#bdf2d8; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page[data-sky="evening"],.home-page[data-sky="night"]) .home-chapter.is-locked { --c:#e4e6f0; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page[data-sky="evening"],.home-page[data-sky="night"]) .home-chapter .home-chapter-no { color:#08281c; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page[data-sky="evening"],.home-page[data-sky="night"]) .home-chapter.is-locked .home-chapter-no { background:#ffffff33; color:#fffdf7; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page[data-sky="evening"],.home-page[data-sky="night"]) .home-chapter h2 { color:#ffffff; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page[data-sky="evening"],.home-page[data-sky="night"]) .home-chapter-state { color:#ffe39a; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page[data-sky="evening"],.home-page[data-sky="night"]) .home-chapter-state .home-lock { color:#ffe39a; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page[data-sky="evening"],.home-page[data-sky="night"]) .home-chapter-dots i:not(.is-done) { background:#ffffff40; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page[data-sky="evening"],.home-page[data-sky="night"]) .native-completed-title { color:#eceaf2; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page[data-sky="evening"],.home-page[data-sky="night"]) .native-home-footer > p { color:#eceaf2; }
+:where(html:not([data-theme="dark"])) .native-app :where(.home-page[data-sky="evening"],.home-page[data-sky="night"]) .native-home-footer .native-text-button { color:#ffffff; }
+
+@media (prefers-reduced-motion: reduce) { .home-top > .native-home-header,.home-top > .native-companion-greeting { animation:none; } }

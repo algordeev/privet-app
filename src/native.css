@@ -497,13 +497,13 @@ html.native-platform body, html.native-platform #root { margin: 0; height: 100%;
    Disabled buttons stay flat. Dark mode restyles the edge in nativeDarkPlayful.css. */
 .native-app .button.teal:not(:disabled), .native-app .native-review-bar, .native-app .native-tour-card .native-tour-next { box-shadow: 0 4px 0 #164b32; }
 .native-app .button.teal:active:not(:disabled), .native-app .native-review-bar:active, .native-app .native-tour-card .native-tour-next:active { transform: translateY(2px); box-shadow: 0 2px 0 #164b32; }
-.native-home-scroll > * { animation: app-rise-in 340ms var(--ease) backwards; animation-delay: calc(var(--i,0) * 50ms); }
-.native-home-scroll > .native-lesson-list { animation: none; }
-.native-home-scroll > :nth-child(2) { --i: 1; }
-.native-home-scroll > :nth-child(3) { --i: 2; }
-.native-home-scroll > :nth-child(4) { --i: 3; }
-.native-home-scroll > :nth-child(5) { --i: 4; }
-.native-home-scroll > .native-home-footer { --i: 8; }
+.home-page > * { animation: app-rise-in 340ms var(--ease) backwards; animation-delay: calc(var(--i,0) * 50ms); }
+.home-page > .native-lesson-list { animation: none; }
+.home-page > :nth-child(2) { --i: 1; }
+.home-page > :nth-child(3) { --i: 2; }
+.home-page > :nth-child(4) { --i: 3; }
+.home-page > :nth-child(5) { --i: 4; }
+.home-page > .native-home-footer { --i: 8; }
 .native-streak-badge.is-bumped svg, .native-gems-pill.is-bumped { animation: app-pop 420ms var(--spring) 380ms backwards; }
 @keyframes app-fade-in { from { opacity: 0; } }
 @keyframes app-rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
