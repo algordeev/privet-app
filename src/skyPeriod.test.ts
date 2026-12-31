@@ -16,6 +16,13 @@ test('the status bar turns white over the night sky, and over the evening riverb
  assert.equal(skyStatusBar('evening',false),'default');assert.equal(skyStatusBar('evening',true),'light');
 });
 
+test('past Profile’s sky comes its page, so the status bar follows the theme',()=>{
+ for(const period of ['morning','day','evening','night'] as const){
+  assert.equal(skyStatusBar(period,true,'page'),'default');
+  assert.equal(skyStatusBar(period,false,'page'),skyStatusBar(period,false));
+ }
+});
+
 test('every sky has all its colours, in light and in dark',()=>{
  const css=readFileSync(new URL('./homeSky.css',import.meta.url),'utf8');
  const names=['top','low','far','city','window','water','deep','disc','gold','bank','edge'];
