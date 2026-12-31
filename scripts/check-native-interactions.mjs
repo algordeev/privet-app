@@ -528,7 +528,7 @@ try{
   assert.equal(await evaluate(()=>document.querySelectorAll('.pf-steps li').length),7);assert.equal(await evaluate(()=>document.querySelectorAll('.pf-steps li[data-ok=false]').length),1);
   await click('.pf-sheet .button','Open this lesson');await until(()=>!!document.querySelector('.lesson-close'));await click('[aria-label="Back to profile"]');await focused('native-profile-last');
   // Words: from a strength, a word's details, then a review that returns to the list. Profile keeps its scroll position.
-  await evaluate(()=>{document.querySelector('.pf').scrollTop=300;});await pause(100);
+  const left=await evaluate(()=>{const pane=document.querySelector('.pf');pane.scrollTop=200;return pane.scrollTop;});assert.ok(left>0);await pause(100);
   await click('.pf-legend button','5 new');await until(()=>document.querySelector('.pf-filter [aria-pressed=true]')?.textContent==='New');
   await assertNativeLayout();assert.equal(await evaluate(()=>document.querySelectorAll('.pf-list button').length),cafe.words.length);
   await click('.pf-list button');await until(()=>!!document.querySelector('#pf-word-sheet[open]'));// No Listen button without a Russian voice.
@@ -536,7 +536,7 @@ try{
   await evaluate(()=>{window.__russianAudio=true;window.__voiceListeners.forEach(fn=>fn());});await click('.pf-listen');await until(()=>window.__utterances?.length>0);await click('#pf-word-sheet .native-sheet-heading button');await closed();
   await click('.pf-wide');await until(()=>document.querySelector('.native-app').dataset.view==='review');await click('[aria-label="Back to your words"]');
   await until(()=>!!document.querySelector('#native-words-title'));await click('[aria-label="Back to profile"]');await focused('native-profile-words');
-  assert.equal(await evaluate(()=>document.querySelector('.pf').scrollTop),300,'Profile is where you left it');
+  assert.equal(await evaluate(()=>document.querySelector('.pf').scrollTop),left,'Profile is where you left it');
   await click('[aria-label="Back to home"]');await click('#native-profile-open');await until(()=>!!document.querySelector('.pf'));
   assert.equal(await evaluate(()=>document.querySelector('.pf').scrollTop),0,'From home, Profile opens at the top');
   // From home, the same screens still go back home.
