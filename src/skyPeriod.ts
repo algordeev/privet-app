@@ -6,4 +6,8 @@ export function skyPeriod(hour:number):SkyPeriod{
 }
 // iOS's clock and battery must turn white over anything dark in the light theme: the night sky, and the
 // evening's riverbank once the sky has scrolled away. Everywhere else they follow the theme.
-export const skyStatusBar=(period:SkyPeriod,pastSky:boolean):'light'|'default'=>period==='night'||(period==='evening'&&pastSky)?'light':'default';
+// Profile's sky scrolls away to its light page instead of the riverbank.
+export const skyStatusBar=(period:SkyPeriod,pastSky:boolean,ground:'bank'|'page'='bank'):'light'|'default'=>{
+ if(pastSky&&ground==='page')return 'default';
+ return period==='night'||(period==='evening'&&pastSky)?'light':'default';
+};

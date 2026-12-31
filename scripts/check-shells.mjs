@@ -24,6 +24,7 @@ try {
  const {SUBSCRIPTION_KEY}=await server.ssrLoadModule('/src/subscription.ts');
  const {useNativeStats}=await server.ssrLoadModule('/src/useNativeStats.ts');
  const {NativeProfile}=await server.ssrLoadModule('/src/NativeProfile.tsx');
+ const {useReview}=await server.ssrLoadModule('/src/useReview.ts');
  const {emptyStats}=await server.ssrLoadModule('/src/nativeStats.ts');
  const {NATIVE_STATS_KEY}=await server.ssrLoadModule('/src/statsStorage.ts');
  const {useNativeCompanion}=await server.ssrLoadModule('/src/useNativeCompanion.ts');
@@ -124,14 +125,15 @@ try {
  assert.equal((home.match(/>Show [^<]+</g)??[]).length,3,'Open lesson rows grow on tap');assert.equal((home.match(/>Unlock with Plus</g)??[]).length,5,'Locked rows go to Plus instead');
  assert.ok(!home.includes('native-review-open'),'No review bar while nothing is due');
  assert.ok(home.includes('0-day learning streak'));
- function Profile(){const activity=useNativeStats();const subscription=useSubscription();return createElement(NativeProfile,{activity,subscription,onPlus:()=>{},onClose:()=>{}});}
- const emptyProfile=renderToStaticMarkup(createElement(Profile));
+ function Profile(){const activity=useNativeStats();const subscription=useSubscription(),none=()=>{};return createElement(NativeProfile,{activity,subscription,companion:useNativeCompanion(),review:useReview(),controllers:[useLesson()],reason:'Travel',onPlus:none,onClose:none,onSettings:none,onStreak:none,onGems:none,onWords:none,onReview:none,onLesson:none});}
+ const emptyProfile=renderToStaticMarkup(createElement(Profile)).replaceAll('<!-- -->','');
  assert.ok(!emptyProfile.includes('Practice days'));
- for(const marker of ['Current streak','Best streak','Lesson finishes','Today XP','Total XP','Your last seven days','Finish the lesson to see your first result here.'])assert.ok(emptyProfile.includes(marker));
+ for(const marker of ['Russian for travel','Streak · best 0','Total earned','A freeze costs 30','0 of 2 freezes','Last seven days','Finish a lesson and its words appear here.'])assert.ok(emptyProfile.includes(marker),marker);
+ assert.ok(!emptyProfile.includes('Last lesson'),'No last lesson before the first finish');
  storage.set(NATIVE_STATS_KEY,JSON.stringify({...emptyStats(),days:{'2020-01-01':2},latest:{day:'2020-01-01',firstTry:4}}));
- const storedProfile=renderToStaticMarkup(createElement(Profile));
- assert.ok(storedProfile.includes('<strong>4<span>/7</span></strong>'),'Out of the café lesson steps, speaking included');
- assert.ok(storedProfile.includes('January 1, 2020'));
+ const storedProfile=renderToStaticMarkup(createElement(Profile)).replaceAll('<!-- -->','');
+ assert.ok(storedProfile.includes('<strong>4/7</strong>'),'Out of the café lesson steps, speaking included');
+ assert.ok(storedProfile.includes('Last lesson · 1 January'));
  storage.delete(NATIVE_STATS_KEY);
  console.log('PASS: native home exposes profile/streak, and local statistics render zero and saved activity accurately.');
  function NativeLesson({settings=false}={}){const companion=useNativeCompanion();const controller=useLesson({persistSession:true,onTransition:companion.onTransition});if(settings)controller.lessonSettings=true;return createElement('div',{className:'native-app'},createElement(LessonPanel,{controller,native:true,nativeCompanion:companion,onClose:()=>{}}));}
@@ -214,7 +216,7 @@ try {
  assert.ok(renderToStaticMarkup(createElement(SecondLesson)).includes('Анна was just our example.'));
  const secondHome=renderToStaticMarkup(createElement(RuntimeApp));assert.ok(connectedGreeting(introductionsLesson).includes('Молодец! You finished Nice to meet you.'));
  storage.set(NATIVE_STATS_KEY,JSON.stringify({...emptyStats(),days:{'2020-01-01':1},latest:{day:'2020-01-01',firstTry:5,lessonId:'introductions'}}));
- assert.ok(renderToStaticMarkup(createElement(Profile)).includes('<h2 id="native-result-title">Nice to meet you</h2>'));
+ assert.ok(renderToStaticMarkup(createElement(Profile)).includes('<b>Nice to meet you</b><em>Last lesson'));
  console.log('PASS: second lesson renders every exercise (speaking as its quiet version), separate progress/results, matching greeting and profile title.');
  for(const definition of (await server.ssrLoadModule('/src/curriculum/catalog.ts')).nativeLessons){
   function CurriculumLesson({help=true}={}){const controller=useLesson({persistSession:true,definition});controller.preferences={...controller.preferences,pronunciation:help};return createElement(LessonPanel,{controller,native:true});}
@@ -248,7 +250,7 @@ try {
    }
   }
   storage.set(NATIVE_STATS_KEY,JSON.stringify({...emptyStats(),days:{'2020-01-01':1},latest:{day:'2020-01-01',firstTry:5,lessonId:definition.id}}));
-  assert.ok(renderToStaticMarkup(createElement(Profile)).includes(`<h2 id="native-result-title">${definition.title}</h2>`));
+  assert.ok(renderToStaticMarkup(createElement(Profile)).includes(`<b>${definition.title}</b><em>Last lesson`));
  }
  console.log('PASS: all eight curriculum lessons render every exercise/Cyrillic entry and correct profile result title.');
  console.log('PASS: listen questions fall back to a written sound guide without a voice and hide option readings until answered; match pairs render both columns, restored locks and a fixed English scramble.');
@@ -271,7 +273,7 @@ try {
  const active=renderToStaticMarkup(createElement(Plus));assert.ok(active.includes('Plus is active'));assert.ok(active.includes('Monthly'));assert.ok(active.includes('Cancel Plus demo'));assert.ok(!active.includes('plus-buy'));assert.ok(renderToStaticMarkup(createElement(Profile)).includes('Manage Plus'));
  Capacitor.isNativePlatform=()=>true;
  const plusHome=renderToStaticMarkup(createElement(RuntimeApp));assert.ok(plusHome.includes('native-profile-open is-plus'));assert.ok(plusHome.includes('Plus active'));assert.ok(!plusHome.includes('native-plus-open'));assert.ok(!plusHome.includes('native-locked-group'));assert.ok(!plusHome.includes('is-locked'));
- const plusProfile=renderToStaticMarkup(createElement(Profile));assert.ok(plusProfile.includes('native-profile-avatar is-plus'));assert.ok(plusProfile.includes('native-profile-plus-tag'));
+ const plusProfile=renderToStaticMarkup(createElement(Profile));assert.ok(plusProfile.includes('pf-plus-tag'));
  Capacitor.isNativePlatform=()=>false;
  storage.clear();storage.set(FIRST_RUN_KEY,JSON.stringify(completedFirstRun));assert.ok(renderToStaticMarkup(createElement(Profile)).includes('Get Plus'));
  console.log('PASS: own-feature descriptions replace comparisons, prices/hardware states are accurate, and the Plus paywall and active plan render (browser demo store).');

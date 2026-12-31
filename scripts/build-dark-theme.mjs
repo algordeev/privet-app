@@ -36,15 +36,9 @@ const HERO=[[/\.streak-hero(?![\w-])(?!\s+\S)/,'streak'],[/\.gems-balance(?![\w-
 // A few places where one shared light style covers parts that mean different things in the dark.
 // They come last, so they win over a generated rule of equal priority.
 const EXTRA=[
- // Profile: stat numbers in Privet teal, the current streak in streak orange; gems in gold, freezes in blue.
- ['.native-stat-grid dd strong',`color:${PALETTE.accent}`],
- ['.native-stat-grid > .native-stat-streak dd strong',`color:${SYSTEM.streak}`],
- ['.native-profile-gems > div:first-child strong',`color:${SYSTEM.gem}`],
- ['.native-profile-gems > div:last-child strong',`color:${SYSTEM.freeze}`],
- // Home's pills and Profile's streak card: light has them in strong colours, dark keeps them quiet.
+ // Home's pills: light has them in strong colours, dark keeps them quiet.
  ['.native-streak-badge','border-color:#303b4d;background-color:#1d2638'],
  ['.native-app .native-gems-pill',`background-color:${SYSTEM.gem}26`],
- ['.native-stat-grid > .native-stat-streak','background-color:#1f293a'],
  // The week towards the streak bonus: streak orange, and once it's earned the whole card turns gold, as in light
  // ("earned" would read as "right" and make it green).
  ['.native-app .streak-bonus-bar i.is-done',`background-image:none;background-color:${SYSTEM.streak}`],

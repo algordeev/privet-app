@@ -1,0 +1,119 @@
+/* Profile (approved 2026-12-31): a low banner of home's sky with the talking robot, then the page. Also its sheets and the words screen.
+   Both themes' colours are written here by hand, so this file is not one of the dark theme generator's sources. */
+.pf,.pf-behind,.pf-strip,.pf-screen,.pf-sheet { --page:#f8f6f0; --card:#fffdf7; --line:#e3e9da; --ink:#232b29; --mut:#5d6b58; --green:#1f7a55; --bar:#246653; --track:#e4e8dc; --streak:#b84f06; --flame:#ee7f12; --gem:#8a6200; --gemi:#c98f00; --ice:#1c6fae; --new:#bfdcc6; --learning:#62ab83; --strong:#1f6b4b; --press:#eef3e6; --miss:#b3402f; }
+html[data-theme="dark"] :is(.pf,.pf-behind,.pf-strip,.pf-screen,.pf-sheet) { --page:#121a2b; --card:#1c2639; --line:#2f3b55; --ink:#f5f7fc; --mut:#b6c0d6; --green:#46e0a4; --bar:#3fd49a; --track:#2b374f; --streak:#ff9f1c; --flame:#ff9f1c; --gem:#ffd23f; --gemi:#ffd23f; --ice:#59c3ff; --new:#2c6b5b; --learning:#36a37c; --strong:#7cf0c4; --press:#26324a; --miss:#ff8f80; }
+/* Like home, it fills the whole screen, behind the status bar, the home indicator and, in landscape, the sides. */
+.native-app .native-profile-scroll.pf {
+  --safe-top:env(safe-area-inset-top,0px); --safe-right:env(safe-area-inset-right,0px); --safe-bottom:env(safe-area-inset-bottom,0px); --safe-left:env(safe-area-inset-left,0px);
+  position:relative; padding:0; color:var(--ink);
+  margin:calc(-1*var(--safe-top)) calc(-1*var(--safe-right)) calc(-1*var(--safe-bottom)) calc(-1*var(--safe-left));
+}
+.native-profile-scroll > .pf-top { animation:none; }
+/* What shows when the page is pulled past its ends, and a strip that keeps the clock readable (see homeSky.css). */
+.pf-behind { position:absolute; inset:0; background:linear-gradient(var(--sky-top) 50%,var(--page) 50%); pointer-events:none; }
+.pf-strip { position:absolute; z-index:2; top:0; left:0; right:0; height:env(safe-area-inset-top,0px); background:var(--sky-top); pointer-events:none; transition:background-color 200ms; }
+.pf-strip[data-past="true"] { background:var(--page); }
+/* At the top the sky itself is behind the clock, so its colours run on without an edge. */
+.pf-strip[data-top="true"] { background:transparent; }
+.native-app .native-profile-scroll.pf-screen { background:var(--page); color:var(--ink); }
+.pf button,.pf-screen button,.pf-sheet button { -webkit-tap-highlight-color:transparent; }
+/* Tall enough for Back and Settings to sit in the sky, above the houses. */
+.pf-top { position:relative; isolation:isolate; box-sizing:border-box; height:max(208px,calc(190px + var(--safe-top))); padding:max(20px,calc(4px + var(--safe-top))) calc(20px + var(--safe-right)) 0 calc(20px + var(--safe-left)); }
+.pf-top .home-sky { inset:0; }
+.pf-top .home-sky > svg { height:262px; bottom:-20px; }
+.pf-top .home-sky-above { bottom:242px; }
+.native-app .pf-top .app-icon-button { background:#ffffffd9; color:#232b29; }
+html[data-theme="dark"] .native-app .pf-top .app-icon-button { background:#121a2bcc; color:#f5f7fc; }
+.native-app .pf-top h1 { color:#232b29; }
+html[data-theme="dark"] .native-app .pf-top h1,.native-app .pf[data-sky="night"] .pf-top h1 { color:#f5f7fc; }
+.native-app .pf-top .native-profile-navigation { display:flex; justify-content:space-between; }
+/* The robot stands on the bank; its bubble grows upwards from its face, as on home. Tapping it brings the next line. */
+.pf-robot { position:absolute; left:calc(18px + var(--safe-left)); right:calc(20px + var(--safe-right)); bottom:20px; display:flex; align-items:flex-end; gap:12px; }
+.native-app .pf-robot .native-robot { width:80px; height:75px; --native-robot-scale:.3; }
+.native-app .pf-robot .native-companion-bubble { flex:0 1 auto; margin-bottom:17px; padding:10px 14px; font-size:14px; line-height:1.4; }
+.native-app .pf-robot .native-companion-bubble:before { top:auto; bottom:16px; }
+.native-app .pf-robot .native-companion-bubble p { margin:0; animation:app-fade-in 200ms ease-out; }
+html:not([data-theme="dark"]) .native-app .pf-robot .native-companion-bubble,html:not([data-theme="dark"]) .native-app .pf-robot .native-companion-bubble:before { border-color:transparent; }
+.pf-body { position:relative; display:flex; flex-direction:column; gap:24px; padding:24px 20px 40px; }
+.pf .pf-body { margin-top:-14px; padding:24px calc(20px + var(--safe-right)) calc(30px + var(--safe-bottom)) calc(20px + var(--safe-left)); border-radius:24px 24px 0 0; background:var(--page); }
+.pf-screen .pf-body { padding:20px 0 20px; }
+.native-app .pf-who h2 { display:flex; align-items:center; gap:10px; font-size:27px; line-height:1.2; font-weight:700; letter-spacing:-.7px; color:var(--ink); }
+.pf-who p { margin-top:4px; font-size:15px; color:var(--mut); }
+.pf-plus-tag { padding:3px 9px; border-radius:9px; background:var(--bar); color:var(--page); font-size:13px; letter-spacing:0; }
+.pf-icon { width:24px; height:24px; flex:none; }
+.pf-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.pf-card,.native-app .pf-tile { background:var(--card); border:1px solid var(--line); border-radius:18px; }
+.native-app .pf-tile { display:flex; align-items:center; gap:12px; padding:14px; min-height:75px; text-align:left; color:var(--ink); transition:transform 120ms,background 120ms; }
+.native-app .pf-tile:active,.native-app .pf-last:active { transform:scale(.975); background:var(--press); }
+.pf-tile > svg { width:28px; height:28px; flex:none; color:var(--green); }
+.pf-tile > span { min-width:0; }
+.pf-tile b { display:block; font-size:23px; line-height:27px; font-weight:700; letter-spacing:-.4px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.pf-tile small { font-size:14px; font-weight:500; letter-spacing:0; color:var(--mut); }
+.pf-tile em { display:block; font-style:normal; font-size:13px; line-height:18px; color:var(--mut); }
+.pf-tile[data-tone=streak] > svg { color:var(--flame); } .pf-tile[data-tone=streak] b { color:var(--streak); }
+.pf-tile[data-tone=gems] > svg { color:var(--gemi); } .pf-tile[data-tone=gems] b { color:var(--gem); }
+.pf-tile[data-tone=freeze] > svg,.pf-tile[data-tone=freeze] b { color:var(--ice); }
+.pf-section { display:flex; flex-direction:column; gap:10px; }
+.native-app .pf-section h2 { display:flex; align-items:center; gap:8px; font-size:18px; line-height:1.3; font-weight:650; letter-spacing:-.3px; color:var(--ink); }
+.pf-head { display:flex; align-items:center; justify-content:space-between; font-size:15px; color:var(--mut); }
+.native-app .pf-link { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin:-10px 0; padding:0 4px; border:0; background:none; color:var(--green); font-size:15px; font-weight:600; }
+.pf-link svg { width:20px; height:20px; }
+.pf-words { display:flex; flex-direction:column; gap:12px; padding:14px 16px 10px; }
+.pf-screen .pf-words { padding-bottom:18px; }
+.pf-words-top { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:14px; color:var(--mut); }
+.pf-words-top b { font-size:23px; font-weight:700; letter-spacing:-.4px; color:var(--ink); }
+.native-app .pf-words-top > button:not(.pf-link) { display:flex; align-items:center; gap:4px; min-height:44px; margin:-6px 0; padding:0; border:0; background:none; color:var(--mut); }
+.pf-words-top .pf-icon { width:18px; height:18px; }
+.pf-bar { display:flex; gap:3px; height:14px; border-radius:7px; overflow:hidden; }
+.pf-bar i { border-radius:3px; }
+[data-s=new] { background:var(--new); } [data-s=learning] { background:var(--learning); } [data-s=strong] { background:var(--strong); }
+.pf-legend { display:flex; justify-content:space-between; }
+.native-app .pf-legend button { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 4px; border:0; background:none; font-size:14px; color:var(--mut); }
+.pf-legend b { color:var(--ink); }
+.pf-legend i,.pf-section h2 i { width:11px; height:11px; border-radius:50%; flex:none; }
+.pf-week { padding:12px 8px; }
+.pf-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); align-items:end; height:140px; }
+.native-app .pf-days button { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:6px; padding:4px 0; border:0; border-radius:12px; background:none; font-size:12px; color:var(--mut); }
+.native-app .pf-days button[aria-pressed=true] { background:var(--press); }
+.pf-days small { font-size:12px; } .pf-days i { width:26px; border-radius:7px; background:var(--track); } .pf-days i[data-on=true] { background:var(--bar); }
+.pf-days [data-today=true] span,.pf-days [aria-pressed=true] span { font-weight:700; color:var(--ink); }
+.pf-day { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; margin:10px 8px 2px; padding-top:12px; border-top:1px solid var(--line); font-size:14px; color:var(--mut); }
+.pf-day b { color:var(--ink); }
+.native-app .pf-last { display:flex; align-items:center; gap:14px; width:100%; min-height:68px; padding:10px 14px 10px 16px; text-align:left; color:var(--ink); }
+.pf-last > svg:first-child { color:var(--green); } .pf-last > svg:last-child,.pf-list button > svg:last-child { width:16px; height:16px; color:var(--mut); }
+.pf-last > span { flex:1; min-width:0; } .pf-last b { font-size:16px; font-weight:500; } .pf-last em { display:block; margin-top:2px; font-style:normal; font-size:13px; color:var(--mut); } .pf-last strong { font-size:16px; }
+.pf-plus { display:flex; align-items:center; gap:14px; padding:14px 16px 18px; }
+.pf-plus > svg { width:28px; height:28px; color:var(--green); } .pf-plus > div { flex:1; } .pf-plus b { font-size:16px; } .pf-plus p { margin-top:2px; font-size:13px; line-height:1.4; color:var(--mut); text-wrap:balance; }
+.native-app .pf-plus .button { min-height:44px; padding:0 16px; font-size:14px; flex:none; }
+.pf-foot { display:flex; flex-direction:column; align-items:center; gap:20px; min-height:0; margin:0; padding:8px 0 0; border:0; font-size:13px; line-height:1.5; text-align:center; color:var(--mut); }
+.pf-list { list-style:none; margin:0; padding:0; } .pf-list.pf-card { overflow:hidden; }
+.pf-list li { border-bottom:1px solid var(--line); } .pf-list li:last-child { border-bottom:0; }
+.pf-list li:not(:has(button)),.native-app .pf-list button { display:flex; align-items:center; gap:12px; box-sizing:border-box; width:100%; min-height:52px; padding:9px 0; font-size:16px; line-height:1.35; color:var(--ink); }
+.native-app .pf-list button { border:0; background:none; text-align:left; } .native-app .pf-list.pf-card button { padding:10px 14px 10px 16px; min-height:62px; } .native-app .pf-list button:active { background:var(--press); }
+.pf-list span { flex:1; min-width:0; } .pf-list b { font-weight:600; } .pf-list em { font-style:normal; font-size:14px; color:var(--mut); } .pf-list span em { display:block; margin-top:2px; }
+.pf-list strong { font-weight:600; text-align:right; font-variant-numeric:tabular-nums; } 
+.pf-list .pf-due { font-size:14px; color:var(--green); }
+.pf-steps li > svg { color:var(--green); } .pf-steps li[data-ok=false] > svg { color:var(--miss); }
+.native-app .pf-sheet h3 { margin:20px 0 4px; font-size:16px; font-weight:650; color:var(--ink); }
+.pf-trio { display:grid; grid-template-columns:repeat(3,1fr); margin-top:6px; } .pf-trio p { font-size:14px; color:var(--mut); } .pf-trio b { display:block; font-size:28px; line-height:1.2; letter-spacing:-.6px; color:var(--green); }
+.pf-note { font-size:15px; line-height:1.5; color:var(--mut); }
+.pf-meaning { font-size:19px; line-height:1.4; color:var(--ink); } .pf-meaning em { display:block; margin-top:3px; font-style:normal; font-size:15px; color:var(--mut); }
+.native-app .pf-listen { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:50px; margin:16px 0 8px; border:1px solid var(--line); border-radius:14px; background:var(--card); color:var(--green); font-size:16px; font-weight:600; }
+.pf-wide { width:100%; }
+.pf-filter { display:flex; gap:4px; padding:4px; border-radius:14px; background:var(--track); }
+.native-app .pf-filter button { flex:1; min-height:44px; padding:0; border:0; border-radius:11px; background:none; font-size:14px; font-weight:600; color:var(--mut); } .native-app .pf-filter button[aria-pressed=true] { background:var(--card); color:var(--ink); }
+.pf-empty { padding:16px; font-size:15px; line-height:1.5; color:var(--mut); }
+.native-app .pf-foot p { margin:0; font-size:13px; line-height:1.5; color:var(--mut); }
+.native-app .pf-sheet h3 { letter-spacing:-.2px; }
+@media (max-width:359px) { .native-app .pf-tile { gap:9px; padding:12px 10px; } .pf-tile > svg { width:24px; height:24px; } .pf-tile b { font-size:20px; } .pf-tile small { font-size:13px; } }
+/* Gems and the freezes they buy, in one card: a slot per freeze, filled when you hold one. */
+.native-app .pf-wallet { grid-column:1/-1; }
+.pf-wallet > svg { color:var(--gemi); } .pf-wallet b { color:var(--gem); }
+.pf-freezes { margin-left:auto; padding-left:16px; border-left:1px solid var(--line); text-align:center; }
+.pf-freezes > span { display:flex; justify-content:center; gap:8px; margin-bottom:4px; }
+.pf-freezes i { display:grid; place-items:center; width:32px; height:32px; box-sizing:border-box; border:1.5px dashed color-mix(in srgb,var(--ice) 55%,transparent); border-radius:10px; color:color-mix(in srgb,var(--ice) 55%,transparent); }
+.pf-freezes i[data-on=true] { border:0; background:var(--ice); color:var(--card); }
+.pf-freezes i svg { width:18px; height:18px; }
+.pf-words-top b,.native-app .pf-words-top .pf-link { white-space:nowrap; }
+@media (max-width:359px) { .pf-words-top b { font-size:20px; } .native-app .pf-words-top .pf-link { font-size:14px; } .native-app .pf-legend button { gap:6px; padding:0; font-size:13px; } }
+@media (max-width:359px) { .pf-robot { gap:9px; left:calc(12px + var(--safe-left)); right:calc(12px + var(--safe-right)); } .native-app .pf-robot .native-robot { width:70px; height:66px; --native-robot-scale:.262; } .native-app .pf-robot .native-companion-bubble { padding:9px 11px; font-size:13px; } }

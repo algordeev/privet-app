@@ -5,7 +5,7 @@ import {skyPeriod,skyStatusBar,type SkyPeriod} from './skyPeriod';
 
 // The part of the day on this phone's clock. Checked every minute, and at once when the app returns.
 // Over a dark sky or riverbank iOS's status bar turns white; leaving home hands it back to the theme.
-export function useHomeSky(pastSky:boolean):SkyPeriod{
+export function useHomeSky(pastSky:boolean,ground:'bank'|'page'='bank'):SkyPeriod{
  const [period,setPeriod]=useState(()=>skyPeriod(new Date().getHours()));
  useEffect(()=>{
   const check=()=>setPeriod(skyPeriod(new Date().getHours()));
@@ -13,7 +13,7 @@ export function useHomeSky(pastSky:boolean):SkyPeriod{
   document.addEventListener('visibilitychange',check);
   return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',check);};
  },[]);
- const style=skyStatusBar(period,pastSky);
+ const style=skyStatusBar(period,pastSky,ground);
  useEffect(()=>{
   if(style==='default'||!Capacitor.isNativePlatform()||!Capacitor.isPluginAvailable('PrivetAppearance'))return;
   const set=(next:'light'|'default')=>void appearancePlugin.setStatusBar({style:next}).catch(()=>{/* The clock follows the theme. */});
@@ -40,7 +40,8 @@ const DISC:Record<SkyPeriod,{x:number|string;y:number;glow:[number,number]}>={
 };
 
 // Decoration only: home's own content says everything VoiceOver needs. Drawn in points, up from the bank.
-export function HomeSky({period}:{period:SkyPeriod}){
+// river: how much water shows between the city and the bank (Profile's banner is lower than home's).
+export function HomeSky({period,river=92}:{period:SkyPeriod;river?:number}){
  const id=useId(),disc=DISC[period];
  return <div className="home-sky" aria-hidden="true">
  <div className="home-sky-above"><svg><defs><g id={`${id}high`} fill="#fff">{HIGH_STARS.map((star,i)=><circle key={i} cx={star.x} cy={star.y} r={star.r}/>)}</g></defs>
@@ -62,7 +63,7 @@ export function HomeSky({period}:{period:SkyPeriod}){
   <g style={{opacity:'var(--sky-stars)'}}>{REPEATS.map(x=><use key={x} href={`#${id}stars`} x={x}/>)}</g>
   <g style={paint('disc')}><circle cx={disc.x} cy={disc.y} r={disc.glow[0]} opacity=".16"/><circle cx={disc.x} cy={disc.y} r={disc.glow[1]} opacity=".2"/><circle cx={disc.x} cy={disc.y} r="17"/></g>
   {REPEATS.map(x=><use key={x} href={`#${id}city`} x={x}/>)}
-  <rect y="151" width="100%" height="92" fill={`url(#${id}river)`}/>
-  <rect y="236" width="100%" height="56" style={paint('bank')}/><rect y="236" width="100%" height="5" style={paint('edge')}/>
+  <rect y="151" width="100%" height={river} fill={`url(#${id}river)`}/>
+  <rect y={144+river} width="100%" height="56" style={paint('bank')}/><rect y={144+river} width="100%" height="5" style={paint('edge')}/>
  </svg></div>;
 }

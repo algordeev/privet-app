@@ -72,7 +72,7 @@ try{
  const {FIRST_RUN_KEY,initialFirstRun}=await server.ssrLoadModule('/src/firstRun.ts');
  const {firstRunLesson}=await server.ssrLoadModule('/src/firstRunLesson.ts');
  const {REASONS,LEVELS}=await server.ssrLoadModule('/src/firstRun.ts');
- const {sessionKey,savedKey}=await server.ssrLoadModule('/src/session.ts');
+ const {sessionKey,savedKey,LESSON_DATA_VERSION}=await server.ssrLoadModule('/src/session.ts');
  const {freshSession,NATIVE_SESSION_KEY}=await server.ssrLoadModule('/src/session.ts');
  const {emptyStats}=await server.ssrLoadModule('/src/nativeStats.ts');
  const {NATIVE_STATS_KEY}=await server.ssrLoadModule('/src/statsStorage.ts');
@@ -209,11 +209,11 @@ try{
   await click('.lesson-bottom .button','Try again');await click('.choice','1tea');await click('.lesson-bottom .button','Check answer');
   assert.equal((await stored(NATIVE_SESSION_KEY)).progress.hearts,3,'Plus wrong answer must not consume a heart');
   await click('[aria-label="Return to app home"]');await click('[aria-label="Open your profile and statistics"]');
-  assert.ok(await evaluate(()=>!!document.querySelector('.native-profile-avatar.is-plus')));
+  assert.ok(await evaluate(()=>!!document.querySelector('.pf-plus-tag')));
   await click('#native-profile-plus-open','Manage Plus');await click('.native-plus-card .button','Cancel Plus demo');
   await until(()=>!!document.querySelector('.plus-buy'));
   assert.equal((await stored(SUBSCRIPTION_KEY)).plan,null);
-  await click('[aria-label="Back"]');assert.equal(await evaluate(()=>!!document.querySelector('.native-profile-avatar.is-plus')),false);
+  await click('[aria-label="Back"]');assert.equal(await evaluate(()=>!!document.querySelector('.pf-plus-tag')),false);
   await click('[aria-label="Back to home"]');assert.equal(await evaluate(()=>!!document.querySelector('#native-profile-open.is-plus')),false);await startCafe();
   await click('.lesson-bottom .button','Try again');await click('.choice','1tea');await click('.lesson-bottom .button','Check answer');
   assert.equal((await stored(NATIVE_SESSION_KEY)).progress.hearts,2,'After cancellation mistakes consume hearts again');
@@ -298,7 +298,7 @@ try{
   assert.equal(await evaluate(()=>document.querySelectorAll('.streak-day.is-practised').length),3);
   assert.equal(await evaluate(()=>document.querySelector('.streak-day.is-today').textContent),'17');
   await click('.streak-link','Get one');await until(()=>!!document.querySelector('#native-gems-title'));
-  await click('[aria-label="Back to home"]');await click('#native-streak-open');await click('.streak-practice');
+  await click('[aria-label="Back to streak"]');await until(()=>!!document.querySelector('#native-streak-title'));await click('.streak-practice');
   await until(()=>!!document.querySelector('.lesson-bottom'));
   assert.equal(await lessonTitle(),nativeLessons[0].title,'Practice opens the first lesson not passed');
   await click('[aria-label="Return to app home"]');
@@ -506,6 +506,42 @@ try{
  for(const definition of nativeLessons.slice(2)){
   await open({[SUBSCRIPTION_KEY]:{version:1,plan:'yearly',since:'2026-10-17'}});await connectAtHome();await openCard(definition.id);assert.deepEqual(await codes(),[6]);
   await click('[aria-label="Return to app home"]');assert.equal((await codes()).at(-1),4);
+ }
+ // Profile: everything on it opens something, Back returns to Profile, and focus goes back to what was tapped.
+ {
+  const cafe=nativeLessons[0],results=cafe.exercises.map((_,i)=>i!==2),day='2026-10-17';
+  await open({[savedKey(cafe)]:{version:LESSON_DATA_VERSION,preferences:{stress:false,pronunciation:true},bestFirstTry:6,completion:{results,date:'2026-10-17T09:00:00.000Z',hearts:3,bestCombo:4}},
+   [NATIVE_STATS_KEY]:{...emptyStats(),days:{[day]:1},xp:{[day]:17},latest:{day,firstTry:6,lessonId:cafe.id},gems:{...emptyStats().gems,balance:45}}});
+  await click('#native-profile-open');await until(()=>document.querySelector('.pf-wallet')?.textContent.includes('45'));
+  await assertNativeLayout();
+  // The robot talks about your progress; tapping it brings the next line.
+  assert.equal(await evaluate(()=>document.querySelector('.pf-robot p').textContent),'17 XP today. Nice work!');
+  await click('.pf-robot .native-robot-touch');await until(()=>document.querySelector('.pf-robot p').textContent.includes('to review today'));
+  const focused=id=>until(id=>!!document.querySelector('#native-profile-title')&&document.activeElement?.id===id,id);
+  const closed=()=>until(()=>!document.querySelector('dialog[open]'));
+  await click('#native-profile-streak');await until(()=>!!document.querySelector('#native-streak-title'));await click('[aria-label="Back to profile"]');await focused('native-profile-streak');
+  await click('#native-profile-gems');await until(()=>!!document.querySelector('#native-gems-title'));await click('[aria-label="Back to profile"]');await focused('native-profile-gems');
+  await click('.pf-tile[data-tone=xp]');await until(()=>document.querySelector('#pf-xp-sheet[open]')?.textContent.includes('17'));await click('[aria-label="Close Your XP"]');await closed();
+  await click('.pf-days button:last-child');assert.equal(await evaluate(()=>document.querySelector('.pf-day').textContent),'Today1 practice session, 17 XP');
+  // A result sheet lists the steps of that same attempt.
+  await click('#native-profile-last');await until(()=>!!document.querySelector('#pf-result-sheet[open]'));
+  assert.equal(await evaluate(()=>document.querySelectorAll('.pf-steps li').length),7);assert.equal(await evaluate(()=>document.querySelectorAll('.pf-steps li[data-ok=false]').length),1);
+  await click('.pf-sheet .button','Open this lesson');await until(()=>!!document.querySelector('.lesson-close'));await click('[aria-label="Back to profile"]');await focused('native-profile-last');
+  // Words: from a strength, a word's details, then a review that returns to the list. Profile keeps its scroll position.
+  await evaluate(()=>{document.querySelector('.pf').scrollTop=300;});await pause(100);
+  await click('.pf-legend button','5 new');await until(()=>document.querySelector('.pf-filter [aria-pressed=true]')?.textContent==='New');
+  await assertNativeLayout();assert.equal(await evaluate(()=>document.querySelectorAll('.pf-list button').length),cafe.words.length);
+  await click('.pf-list button');await until(()=>!!document.querySelector('#pf-word-sheet[open]'));// No Listen button without a Russian voice.
+  await evaluate(()=>{window.__russianAudio=false;window.__voiceListeners.forEach(fn=>fn());});await until(()=>!document.querySelector('.pf-listen'));
+  await evaluate(()=>{window.__russianAudio=true;window.__voiceListeners.forEach(fn=>fn());});await click('.pf-listen');await until(()=>window.__utterances?.length>0);await click('#pf-word-sheet .native-sheet-heading button');await closed();
+  await click('.pf-wide');await until(()=>document.querySelector('.native-app').dataset.view==='review');await click('[aria-label="Back to your words"]');
+  await until(()=>!!document.querySelector('#native-words-title'));await click('[aria-label="Back to profile"]');await focused('native-profile-words');
+  assert.equal(await evaluate(()=>document.querySelector('.pf').scrollTop),300,'Profile is where you left it');
+  await click('[aria-label="Back to home"]');await click('#native-profile-open');await until(()=>!!document.querySelector('.pf'));
+  assert.equal(await evaluate(()=>document.querySelector('.pf').scrollTop),0,'From home, Profile opens at the top');
+  // From home, the same screens still go back home.
+  await click('[aria-label="Back to home"]');await click('#native-gems-open');await until(()=>!!document.querySelector('#native-gems-title'));await click('[aria-label="Back to home"]');await until(()=>document.activeElement?.id==='native-gems-open');
+  console.log('PASS: Profile’s robot talks about your progress; Profile opens Streak, Gems, XP, a day, the last lesson and Your words; each returns with focus and scroll position kept, and home’s own buttons still return home.');
  }
  // Latest finished practice can be lower without reducing the Home high score.
  const lowerResult={...complete,progress:{...complete.progress,results:[true,true,false,false,false]}};

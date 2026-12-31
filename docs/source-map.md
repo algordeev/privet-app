@@ -20,7 +20,7 @@ Which file is responsible for what.
 | `src/pronunciation.ts` | Whole-word Latin reading aids, reusing lesson pronunciation and reviewed alphabet/dialogue examples |
 | `src/Companion.tsx`, `src/nativeCompanion.ts`, `src/NativeRobot.tsx`, `src/useNativeCompanion.ts` | Simulated robot, semantic reactions, lifecycle and motion |
 | `src/speechController.ts`, `src/useSpeech.ts` | Single guarded pronunciation controller and lifecycle cancellation |
-| `src/nativeStats.ts`, `src/gems.ts`, `src/statsStorage.ts`, `src/statsSummary.ts`, `src/useNativeStats.ts`, `src/NativeProfile.tsx`, `src/GemsScreen.tsx` | Authoritative local activity, daily/attempt rewards, freezes, gems and profile |
+| `src/nativeStats.ts`, `src/gems.ts`, `src/statsStorage.ts`, `src/statsSummary.ts`, `src/useNativeStats.ts`, `src/NativeProfile.tsx`, `src/ProfileParts.tsx`, `src/WordsScreen.tsx`, `src/knownWords.ts`, `src/profileLines.ts`, `src/profileSky.css`, `src/GemsScreen.tsx` | Authoritative local activity, daily/attempt rewards, freezes, gems and profile |
 | `src/streak.ts`, `src/StreakScreen.tsx` | Streak page: today's status, weekly-bonus countdown, badges and the month calendar |
 | `src/reminders.ts`, `src/reminderScheduler.ts`, `src/notificationDriver.ts`, `src/useReminders.ts`, `src/ReminderScreens.tsx` | Local reminders: the weekly plan, the iOS scheduling and permission, the invitation and Settings → Reminders |
 | `ios/App/App/PrivetStorePlugin.swift`, `ios/App/App/Privet.storekit` | StoreKit 2 plugin (products, purchase, entitlements, restore, Manage Subscriptions) and the local test catalogue |

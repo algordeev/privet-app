@@ -21,7 +21,7 @@ const days=(count:number)=>`${count} ${count===1?'day':'days'}`;
 const snowflake=<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg>;
 
 // The streak: today's status with the companion, the next milestone, a month calendar, the records and freezes.
-export function StreakScreen({activity,onClose,onGems,onPractice}:{activity:NativeStatsController;onClose:()=>void;onGems:()=>void;onPractice:()=>void}){
+export function StreakScreen({activity,onClose,onGems,onPractice,backLabel='Back to home'}:{backLabel?:string;activity:NativeStatsController;onClose:()=>void;onGems:()=>void;onPractice:()=>void}){
  const {stats,summary}=activity;
  const today=localDay(new Date());
  const status=todayStatus(stats,today,summary.current);
@@ -38,7 +38,7 @@ export function StreakScreen({activity,onClose,onGems,onPractice}:{activity:Nati
   :'Finish a lesson to start your streak.';
 
  return <div className="native-profile-scroll native-streak-scroll">
-  <SubpageHeader title="Streak" titleId="native-streak-title" backLabel="Back to home" onBack={onClose}/>
+  <SubpageHeader title="Streak" titleId="native-streak-title" backLabel={backLabel} onBack={onClose}/>
 
   <section className={`streak-hero is-${status}`}>
    <div className="streak-robot"><Companion state={robot[status].state} text={robot[status].text} small/></div>

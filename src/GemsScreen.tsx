@@ -32,13 +32,13 @@ const earning=[
 ] as const;
 
 // Gems: what you have, how they are earned, and what they buy.
-export function GemsScreen({activity,onClose}:{activity:NativeStatsController;onClose:()=>void}){
+export function GemsScreen({activity,onClose,backLabel='Back to home'}:{backLabel?:string;activity:NativeStatsController;onClose:()=>void}){
  const {summary,buyFreeze}=activity;
  const freezesFull=summary.freezes>=GEM_RULES.maxFreezes,canBuyFreeze=!freezesFull&&summary.gems>=GEM_RULES.freeze;
  const goal=freezesFull?`Both freezes saved for missed days`:canBuyFreeze?'Enough for a streak freeze':`${GEM_RULES.freeze-summary.gems} more for a streak freeze`;
  const goalProgress=freezesFull?1:Math.min(1,summary.gems/GEM_RULES.freeze);
  return <div className="native-profile-scroll native-gems-scroll">
-  <SubpageHeader title="Gems" titleId="native-gems-title" backLabel="Back to home" onBack={onClose}/>
+  <SubpageHeader title="Gems" titleId="native-gems-title" backLabel={backLabel} onBack={onClose}/>
 
   <section className="gems-balance">
    <span key={summary.gems} className="native-gems-icon"><BigGem/></span>
